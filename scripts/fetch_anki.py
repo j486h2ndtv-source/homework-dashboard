@@ -273,7 +273,7 @@ def main():
     try:
         sync_download(col, user, pw)
         keep_only_deck(col, DECK)
-        data = build(col, prev, int(time.time()))
+        data = build(col, json.loads(json.dumps(prev)), int(time.time()))
     finally:
         col.close()
     if prev and strip(prev) == strip(data) and data["updated"] - prev.get("updated", 0) < 3600:
