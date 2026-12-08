@@ -91,8 +91,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 var(--mincho);
 .chain i.ok::after{background:var(--cyan);border-color:var(--cyan);box-shadow:var(--glow)}
 .chain i.now::after{border-color:var(--ink);width:7px;height:7px;bottom:-4px;margin-left:-3.5px}
 .chain i.ok.now::after{border-color:var(--cyan)}
-.chain i.off{border-bottom-color:transparent}
-.chain i.off::after{display:none}
+.chain i.fut{border-bottom-style:dotted}
+.chain i.fut::after{opacity:.6}
 .track2{position:relative;height:1px;background:var(--rule);margin:22px 0 10px}
 .track2 .fill{position:absolute;left:0;top:0;height:1px;background:var(--cyan);box-shadow:var(--glow)}
 .track2 .m{position:absolute;top:-4px;width:1px;height:9px;background:var(--ink)}
@@ -242,12 +242,14 @@ function render(){
   else if (next === best && best > 1) nudge = `終われば <b>${next}日連続</b> で、自己ベストに並ぶ。`;
   else nudge = `終われば <b>${next}日連続</b>。`;
 
-  // last 14 days chain (only days since tracking started)
+  // 14-day chain: from the start (or 13 days ago) forward, so empty slots ahead are waiting to be filled
   let chain = "";
-  for (let i = 13; i >= 0; i--){
-    const d = new Date(pd(DATA.today)); d.setDate(d.getDate() - i);
+  const c0 = new Date(pd(DATA.today)); c0.setDate(c0.getDate() - 13);
+  const startChain = iso(c0) < DATA.tracking_since ? pd(DATA.tracking_since) : c0;
+  for (let i = 0; i < 14; i++){
+    const d = new Date(startChain); d.setDate(d.getDate() + i);
     const ds = iso(d), e = byDate[ds];
-    const cls = ds < DATA.tracking_since ? "off" : (e && e.complete ? "ok" : "") + (ds === DATA.today ? " now" : "");
+    const cls = ds > DATA.today ? "fut" : (e && e.complete ? "ok" : "") + (ds === DATA.today ? " now" : "");
     chain += `<i class="${cls}" title="${md(ds)}"></i>`;
   }
   const milestones = [3, 7, 14, 21, 30, 50, 75, 100];

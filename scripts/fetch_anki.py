@@ -106,9 +106,24 @@ def reconstruct(col, cutoff, back, new_quota):
                 due.add(cid)
     # a card can only have been due then if it is still due now or was answered since;
     # this drops cards that were later rescheduled, forgotten or moved out of the way
+    # decks that show no reviews today although cards are due have their review limit set to 0
+    # (e.g. last term's decks): their reviews are not part of the homework
+    muted = []
+    for c in col.sched.deck_due_tree().children:
+        ids = [c.deck_id] + [d for _, d in col.decks.children(c.deck_id)]
+        waiting = col.db.scalar("select count() from cards where queue = 2 and due <= ? and did in (%s)"
+                                % ",".join(map(str, ids)), col.sched.today)
+        if c.review_count == 0 and waiting:
+            muted += ids
     still = set(col.db.list(
-        "select id from cards where (queue = 2 and due <= ?) or queue in (1, 3)", col.sched.today))
+        "select id from cards where ((queue = 2 and due <= ?) or queue in (1, 3))"
+        " and not (queue = 2 and coalesce(nullif(odid, 0), did) in (%s))" % (",".join(map(str, muted)) or "0"),
+        col.sched.today))
     still |= set(col.db.list("select distinct cid from revlog where id >= ?", start))
+    if muted:
+        mutedcards = set(col.db.list("select id from cards where coalesce(nullif(odid, 0), did) in (%s) and type = 2"
+                                     % ",".join(map(str, muted))))
+        still -= mutedcards
     due &= still
     rows = col.db.all("select cid, id, ivl from revlog where id >= ? and id < ? and type in (0,1,2,3) order by id", start, end)
     seen = set(c for c, _ in col.db.all("select distinct cid, 0 from revlog where id < ?", start))
@@ -121,6 +136,17 @@ def reconstruct(col, cutoff, back, new_quota):
     done = len((new_cards | (due & studied)) - unfinished)
     left = max(0, new_quota - len(new_cards)) + len(due - studied) + len((new_cards | due) & unfinished)
     return done, left
+
+
+def new_left_active(col):
+    """New cards left in the decks that hand out new cards today (new limit above 0)."""
+    ids = []
+    for c in col.sched.deck_due_tree().children:
+        if c.new_count > 0:
+            ids += [c.deck_id] + [d for _, d in col.decks.children(c.deck_id)]
+    if not ids:
+        return 0
+    return col.db.scalar("select count() from cards where queue = 0 and did in (%s)" % ",".join(map(str, ids)))
 
 
 def debug(col):
@@ -203,7 +229,7 @@ def build(col, prev, now):
         "tracked_days": len(finished),
         "avg_rate": rate_all,
         "cards_learned": col.db.scalar("select count() from cards where queue in (1, 2, 3, -2, -3) or (queue = -1 and type != 0)"),
-        "cards_new_left": col.db.scalar("select count() from cards where queue = 0"),
+        "cards_new_left": new_left_active(col),
         "new_per_day": new_quota,
         "debug": debug(col),
         "days": ordered,
