@@ -1,5 +1,5 @@
 {
- "updated": 1796735474,
+ "updated": 1796735592,
  "today": "2026-12-08",
  "rollover": "04:00",
  "tracking_since": "2026-12-06",
@@ -7,95 +7,10 @@
  "best_streak": 0,
  "complete_days": 0,
  "tracked_days": 2,
- "avg_rate": 0.0092,
+ "avg_rate": 0.2871,
  "cards_learned": 880,
  "cards_new_left": 413,
  "new_per_day": 50,
- "debug": {
-  "tree": [
-   [
-    "2nd Term",
-    0,
-    3,
-    0
-   ],
-   [
-    "3rd Term",
-    50,
-    30,
-    0
-   ],
-   [
-    "English",
-    0,
-    1,
-    0
-   ]
-  ],
-  "due_by_deck": [
-   [
-    "2nd Term::09. 情報",
-    0,
-    1,
-    1
-   ],
-   [
-    "2nd Term::09. 情報",
-    0,
-    2,
-    151
-   ],
-   [
-    "2nd Term::08. 地理",
-    0,
-    2,
-    229
-   ],
-   [
-    "2nd Term::05. 言文",
-    0,
-    2,
-    135
-   ],
-   [
-    "2nd Term::07. 公共",
-    0,
-    2,
-    201
-   ],
-   [
-    "2nd Term::10. 保健",
-    0,
-    2,
-    86
-   ],
-   [
-    "2nd Term::06. 生物",
-    0,
-    1,
-    2
-   ],
-   [
-    "2nd Term::06. 生物",
-    0,
-    2,
-    42
-   ],
-   [
-    "English::Phrases",
-    0,
-    1,
-    1
-   ],
-   [
-    "3rd Term::05. 言文::01. 読み",
-    0,
-    1,
-    30
-   ]
-  ],
-  "today": 86
- },
  "days": [
   {
    "date": "2026-12-06",
@@ -104,7 +19,6 @@
    "review": 0,
    "answers": 0,
    "left": 54,
-   "estimated": true,
    "rate": 0.0,
    "complete": false
   },
@@ -116,8 +30,7 @@
    "answers": 51,
    "complete": false,
    "left": 53,
-   "estimated": true,
-   "rate": 0.0185
+   "rate": 0.5741
   },
   {
    "date": "2026-12-08",
@@ -125,16 +38,13 @@
    "left_new": 50,
    "left_learn": 34,
    "left_review": 0,
-   "snap": 1796735474,
+   "snap": 1796735592,
    "done": 0,
    "new": 0,
    "review": 0,
    "answers": 0,
-   "done_at_snap": 0,
-   "load": 84,
    "rate": 0.0,
-   "complete": false,
-   "fin": 0
+   "complete": false
   }
  ]
 }
