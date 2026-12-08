@@ -1,181 +1,24 @@
 {
- "updated": 1796734280,
+ "updated": 1796735082,
  "today": "2026-12-08",
  "rollover": "04:00",
- "tracking_since": "2026-12-08",
+ "tracking_since": "2026-12-06",
  "streak": 0,
  "best_streak": 0,
  "complete_days": 0,
- "tracked_days": 0,
- "avg_rate": null,
+ "tracked_days": 2,
+ "avg_rate": 0.0006,
  "days": [
   {
-   "date": "2026-09-13",
-   "done": 10,
-   "new": 10,
-   "review": 0,
-   "answers": 11,
-   "complete": null
-  },
-  {
-   "date": "2026-09-19",
+   "date": "2026-12-06",
    "done": 0,
    "new": 0,
    "review": 0,
-   "answers": 2,
-   "complete": null
-  },
-  {
-   "date": "2026-10-22",
-   "done": 3,
-   "new": 3,
-   "review": 0,
-   "answers": 3,
-   "complete": null
-  },
-  {
-   "date": "2026-10-30",
-   "done": 79,
-   "new": 79,
-   "review": 0,
-   "answers": 92,
-   "complete": null
-  },
-  {
-   "date": "2026-10-31",
-   "done": 30,
-   "new": 29,
-   "review": 1,
-   "answers": 151,
-   "complete": null
-  },
-  {
-   "date": "2026-11-02",
-   "done": 170,
-   "new": 142,
-   "review": 28,
-   "answers": 410,
-   "complete": null
-  },
-  {
-   "date": "2026-11-03",
-   "done": 165,
-   "new": 81,
-   "review": 84,
-   "answers": 284,
-   "complete": null
-  },
-  {
-   "date": "2026-11-04",
-   "done": 55,
-   "new": 14,
-   "review": 41,
-   "answers": 84,
-   "complete": null
-  },
-  {
-   "date": "2026-11-06",
-   "done": 66,
-   "new": 42,
-   "review": 24,
-   "answers": 158,
-   "complete": null
-  },
-  {
-   "date": "2026-11-07",
-   "done": 29,
-   "new": 7,
-   "review": 22,
-   "answers": 36,
-   "complete": null
-  },
-  {
-   "date": "2026-11-08",
-   "done": 190,
-   "new": 36,
-   "review": 154,
-   "answers": 268,
-   "complete": null
-  },
-  {
-   "date": "2026-11-09",
-   "done": 70,
-   "new": 0,
-   "review": 70,
-   "answers": 74,
-   "complete": null
-  },
-  {
-   "date": "2026-11-10",
-   "done": 33,
-   "new": 13,
-   "review": 20,
-   "answers": 85,
-   "complete": null
-  },
-  {
-   "date": "2026-11-11",
-   "done": 97,
-   "new": 0,
-   "review": 97,
-   "answers": 115,
-   "complete": null
-  },
-  {
-   "date": "2026-11-12",
-   "done": 110,
-   "new": 18,
-   "review": 92,
-   "answers": 172,
-   "complete": null
-  },
-  {
-   "date": "2026-11-13",
-   "done": 104,
-   "new": 57,
-   "review": 47,
-   "answers": 183,
-   "complete": null
-  },
-  {
-   "date": "2026-11-14",
-   "done": 9,
-   "new": 9,
-   "review": 0,
-   "answers": 14,
-   "complete": null
-  },
-  {
-   "date": "2026-11-15",
-   "done": 80,
-   "new": 80,
-   "review": 0,
-   "answers": 182,
-   "complete": null
-  },
-  {
-   "date": "2026-11-16",
-   "done": 159,
-   "new": 155,
-   "review": 4,
-   "answers": 319,
-   "complete": null
-  },
-  {
-   "date": "2026-11-17",
-   "done": 94,
-   "new": 87,
-   "review": 7,
-   "answers": 154,
-   "complete": null
-  },
-  {
-   "date": "2026-11-19",
-   "done": 1,
-   "new": 1,
-   "review": 0,
-   "answers": 1,
-   "complete": null
+   "answers": 0,
+   "left": 912,
+   "estimated": true,
+   "rate": 0.0,
+   "complete": false
   },
   {
    "date": "2026-12-07",
@@ -183,7 +26,10 @@
    "new": 31,
    "review": 0,
    "answers": 51,
-   "complete": null
+   "complete": false,
+   "left": 911,
+   "estimated": true,
+   "rate": 0.0011
   },
   {
    "date": "2026-12-08",
@@ -191,7 +37,7 @@
    "left_new": 50,
    "left_learn": 34,
    "left_review": 0,
-   "snap": 1796734280,
+   "snap": 1796735082,
    "done": 0,
    "new": 0,
    "review": 0,
@@ -199,7 +45,8 @@
    "done_at_snap": 0,
    "load": 84,
    "rate": 0.0,
-   "complete": false
+   "complete": false,
+   "fin": 0
   }
  ]
 }
