@@ -88,11 +88,16 @@ def reconstruct(col, cutoff, back, new_quota):
     """
     start = (cutoff - 86400 * (back + 1)) * 1000
     end = start + 86400 * 1000
+    # last entry of each card before that day; only cards that still exist and are not suspended,
+    # and not ones whose last entry was a manual reset (type 4)
     last = col.db.all(
-        "select r.cid, r.id, r.ivl from revlog r join (select cid, max(id) m from revlog"
-        " where id < ? and type in (0,1,2,3) group by cid) x on r.cid = x.cid and r.id = x.m", start)
+        "select r.cid, r.id, r.ivl, r.type from revlog r join (select cid, max(id) m from revlog"
+        " where id < ? group by cid) x on r.cid = x.cid and r.id = x.m"
+        " join cards c on c.id = r.cid where c.queue != -1", start)
     due = set()
-    for cid, rid, ivl in last:
+    for cid, rid, ivl, typ in last:
+        if typ == 4:
+            continue
         if ivl <= 0:
             due.add(cid)  # still learning: due again
         else:
