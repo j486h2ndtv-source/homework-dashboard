@@ -36,9 +36,9 @@ jobs:
         run: python scripts/fetch_anki.py data.json
       - name: Commit if changed
         run: |
-          if git diff --quiet -- data.json; then echo "no change"; exit 0; fi
+          git add data.json
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git config user.name "anki-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.json
           git commit -m "Update stats"
           git push
