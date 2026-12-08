@@ -11,6 +11,7 @@ from anki.sync_pb2 import SyncAuth
 
 JST = timezone(timedelta(hours=9))
 OUT = sys.argv[1] if len(sys.argv) > 1 else "data.json"
+TRACK_FROM = "2026-12-06"  # the first day the daily Anki homework applied
 
 
 def sync_download(col, user, pw):
@@ -35,10 +36,22 @@ def day_label(cutoff, days_back=0):
 
 def remaining(col):
     root = col.sched.deck_due_tree()
-    n = l = r = 0
+    n = r = 0
     for c in root.children:
-        n += c.new_count; l += c.learn_count; r += c.review_count
+        n += c.new_count; r += c.review_count
+    cutoff, today = col.sched.day_cutoff, col.sched.today
+    l = col.db.scalar("select count() from cards where (queue = 1 and due < ?) or (queue = 3 and due <= ?)", cutoff, today)
     return n, l, r
+
+
+def finished_on(col, cutoff, back):
+    """Cards answered that day whose last answer of the day took them out of learning."""
+    start = (cutoff - 86400 * (back + 1)) * 1000
+    final = {}
+    for cid, ivl in col.db.all("select cid, ivl from revlog where id >= ? and id < ? and type in (0,1,2,3) order by id",
+                               start, start + 86400 * 1000):
+        final[cid] = ivl
+    return sum(1 for ivl in final.values() if ivl > 0)
 
 
 def done_by_day(col, cutoff, ndays):
@@ -67,13 +80,45 @@ def done_by_day(col, cutoff, ndays):
                 "first": e["first"] // 1000, "last": e["last"] // 1000} for d, e in out.items()}
 
 
+def reconstruct(col, cutoff, back, new_quota):
+    """Estimate a past day's workload from the review log (for days with no snapshot).
+
+    Due that day: review cards whose interval ran out by then, and cards still in
+    learning from earlier days, plus the day's new-card quota.
+    """
+    start = (cutoff - 86400 * (back + 1)) * 1000
+    end = start + 86400 * 1000
+    last = col.db.all(
+        "select r.cid, r.id, r.ivl from revlog r join (select cid, max(id) m from revlog"
+        " where id < ? and type in (0,1,2,3) group by cid) x on r.cid = x.cid and r.id = x.m", start)
+    due = set()
+    for cid, rid, ivl in last:
+        if ivl <= 0:
+            due.add(cid)  # still learning: due again
+        else:
+            day_of_review = (rid - start) // 86400000  # negative: days before this one
+            if day_of_review + ivl <= 0:
+                due.add(cid)
+    rows = col.db.all("select cid, id, ivl from revlog where id >= ? and id < ? and type in (0,1,2,3) order by id", start, end)
+    seen = set(c for c, _ in col.db.all("select distinct cid, 0 from revlog where id < ?", start))
+    final = {}
+    for cid, _, ivl in rows:
+        final[cid] = ivl
+    studied = set(final)
+    new_cards = {c for c in studied if c not in seen}
+    unfinished = {c for c, ivl in final.items() if ivl <= 0}
+    done = len((new_cards | (due & studied)) - unfinished)
+    left = max(0, new_quota - len(new_cards)) + len(due - studied) + len((new_cards | due) & unfinished)
+    return done, left
+
+
 def build(col, prev, now):
     cutoff = col.sched.day_cutoff
     today = day_label(cutoff)
     n, l, r = remaining(col)
     hist = done_by_day(col, cutoff, 400)
     days = {d["date"]: d for d in prev.get("days", [])}
-    since = prev.get("tracking_since") or today
+    since = TRACK_FROM
 
     for date, h in hist.items():
         e = days.setdefault(date, {"date": date})
@@ -81,24 +126,35 @@ def build(col, prev, now):
 
     t = days.setdefault(today, {"date": today})
     t.update(left=n + l + r, left_new=n, left_learn=l, left_review=r, snap=now)
+    new_quota = n + t.get("new", 0)
+    for date in [d for d in days if d < since]:
+        del days[date]
+    back_of = {day_label(cutoff, b): b for b in range(0, 60)}
+    d = datetime.strptime(since, "%Y-%m-%d").date()
+    while d.isoformat() < today:
+        days.setdefault(d.isoformat(), {"date": d.isoformat()})
+        d += timedelta(days=1)
     for date, e in days.items():
         e.setdefault("done", 0); e.setdefault("new", 0); e.setdefault("review", 0); e.setdefault("answers", 0)
-        if date < since:
-            e["complete"] = None  # before tracking started: activity only
-            e.pop("rate", None)
+        if "left" not in e or e.get("estimated"):
+            # no snapshot that day (before the job existed, or it did not run)
+            done, left = reconstruct(col, cutoff, back_of[date], new_quota)
+            e.update(left=left, estimated=True)
+            total = done + left
+            e["rate"] = 1.0 if total == 0 else round(done / total, 4)
+            e["complete"] = left == 0
             continue
-        if "left" not in e:
-            # tracked day with no snapshot (the job did not run): unknown
-            e["complete"] = None; e.pop("rate", None); continue
         if date != today:
             # work done after the day's last snapshot still counts
             load = e.get("load", e["left"] + e.get("done_at_snap", 0))
-            e["left"] = max(0, load - e["done"])
+            e["left"] = max(0, load - finished_on(col, cutoff, back_of[date]))
         else:
-            e["done_at_snap"] = e["done"]
-            e["load"] = e["left"] + e["done"]
-        total = e["done"] + e["left"]
-        e["rate"] = 1.0 if total == 0 else round(e["done"] / total, 4)
+            e["fin"] = finished_on(col, cutoff, 0)
+            e["done_at_snap"] = e["fin"]
+            e["load"] = e["left"] + e["fin"]
+        fin = e.get("fin", e["done"]) if date == today else e["load"] - e["left"]
+        total = fin + e["left"]
+        e["rate"] = 1.0 if total == 0 else round(fin / total, 4)
         e["complete"] = e["left"] == 0
 
     ordered = sorted(days.values(), key=lambda e: e["date"])
