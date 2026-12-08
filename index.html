@@ -281,7 +281,7 @@ function render(){
     <div class="ring" style="--o:${ok ? 1 : (t.rate || 0) * .6}">${ring(t.rate)}
       <div class="c"><span class="lbl">Progress</span>
         <span class="pct num">${pct(t.rate)}<sup>%</sup></span>
-        <span class="cap">今日 ${t.fin ?? 0}枚 終了</span></div>
+        <span class="cap">今日 ${t.done ?? 0}枚 学習</span></div>
     </div>
   </div>
   <div class="blocks">

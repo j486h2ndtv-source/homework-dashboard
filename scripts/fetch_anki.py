@@ -44,16 +44,6 @@ def remaining(col):
     return n, l, r
 
 
-def finished_on(col, cutoff, back):
-    """Cards answered that day whose last answer of the day took them out of learning."""
-    start = (cutoff - 86400 * (back + 1)) * 1000
-    final = {}
-    for cid, ivl in col.db.all("select cid, ivl from revlog where id >= ? and id < ? and type in (0,1,2,3) order by id",
-                               start, start + 86400 * 1000):
-        final[cid] = ivl
-    return sum(1 for ivl in final.values() if ivl > 0)
-
-
 def done_by_day(col, cutoff, ndays):
     """{date: (new_cards, review_cards, answers, first_ms, last_ms)} for the last ndays Anki days."""
     since = (cutoff - 86400 * ndays) * 1000
@@ -133,9 +123,10 @@ def reconstruct(col, cutoff, back, new_quota):
     studied = set(final)
     new_cards = {c for c in studied if c not in seen}
     unfinished = {c for c, ivl in final.items() if ivl <= 0}
-    done = len((new_cards | (due & studied)) - unfinished)
-    left = max(0, new_quota - len(new_cards)) + len(due - studied) + len((new_cards | due) & unfinished)
-    return done, left
+    touched = min(len(new_cards), new_quota) + len(due & studied)
+    untouched = max(0, new_quota - len(new_cards)) + len(due - studied)
+    left = untouched + len((new_cards | due) & unfinished)
+    return touched, untouched, left
 
 
 def new_left_active(col):
@@ -147,14 +138,6 @@ def new_left_active(col):
     if not ids:
         return 0
     return col.db.scalar("select count() from cards where queue = 0 and did in (%s)" % ",".join(map(str, ids)))
-
-
-def debug(col):
-    out = {"tree": [[c.name, c.new_count, c.learn_count, c.review_count] for c in col.sched.deck_due_tree().children]}
-    rows = col.db.all("select did, odid, queue, count() from cards where (queue = 2 and due <= ?) or queue in (1,3) group by did, odid, queue", col.sched.today)
-    out["due_by_deck"] = [[col.decks.name(d), o, q, n] for d, o, q, n in rows]
-    out["today"] = col.sched.today
-    return out
 
 
 def build(col, prev, now):
@@ -181,26 +164,21 @@ def build(col, prev, now):
         d += timedelta(days=1)
     for date, e in days.items():
         e.setdefault("done", 0); e.setdefault("new", 0); e.setdefault("review", 0); e.setdefault("answers", 0)
-        if "left" not in e or e.get("estimated"):
-            # no snapshot that day (before the job existed, or it did not run)
-            done, left = reconstruct(col, cutoff, back_of[date], new_quota)
-            e.update(left=left, estimated=True)
-            total = done + left
-            e["rate"] = 1.0 if total == 0 else round(done / total, 4)
-            e["complete"] = left == 0
-            continue
-        if date != today:
-            # work done after the day's last snapshot still counts
-            load = e.get("load", e["left"] + e.get("done_at_snap", 0))
-            e["left"] = max(0, load - finished_on(col, cutoff, back_of[date]))
+        if date == today:
+            # live: cards touched today vs. cards still waiting (learning cards touched today count as touched)
+            start = (cutoff - 86400) * 1000
+            waiting_learn = col.db.scalar(
+                "select count() from cards where ((queue = 1 and due < ?) or (queue = 3 and due <= ?))"
+                " and id not in (select cid from revlog where id >= ?)", cutoff, col.sched.today, start)
+            touched, untouched = e["done"], n + r + waiting_learn
         else:
-            e["fin"] = finished_on(col, cutoff, 0)
-            e["done_at_snap"] = e["fin"]
-            e["load"] = e["left"] + e["fin"]
-        fin = e.get("fin", e["done"]) if date == today else e["load"] - e["left"]
-        total = fin + e["left"]
-        e["rate"] = 1.0 if total == 0 else round(fin / total, 4)
+            touched, untouched, e["left"] = reconstruct(col, cutoff, back_of[date], new_quota)
         e["complete"] = e["left"] == 0
+        total = touched + untouched
+        rate = 1.0 if total == 0 else touched / total
+        e["rate"] = round(rate if e["complete"] else min(rate, 0.99), 4)
+        for k in ("estimated", "fin", "done_at_snap", "load"):
+            e.pop(k, None)
 
     ordered = sorted(days.values(), key=lambda e: e["date"])
     tracked = [e for e in ordered if e["complete"] is not None]
@@ -231,7 +209,6 @@ def build(col, prev, now):
         "cards_learned": col.db.scalar("select count() from cards where queue in (1, 2, 3, -2, -3) or (queue = -1 and type != 0)"),
         "cards_new_left": new_left_active(col),
         "new_per_day": new_quota,
-        "debug": debug(col),
         "days": ordered,
     }
 
