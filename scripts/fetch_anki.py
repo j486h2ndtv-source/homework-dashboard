@@ -123,6 +123,14 @@ def reconstruct(col, cutoff, back, new_quota):
     return done, left
 
 
+def debug(col):
+    out = {"tree": [[c.name, c.new_count, c.learn_count, c.review_count] for c in col.sched.deck_due_tree().children]}
+    rows = col.db.all("select did, odid, queue, count() from cards where (queue = 2 and due <= ?) or queue in (1,3) group by did, odid, queue", col.sched.today)
+    out["due_by_deck"] = [[col.decks.name(d), o, q, n] for d, o, q, n in rows]
+    out["today"] = col.sched.today
+    return out
+
+
 def build(col, prev, now):
     cutoff = col.sched.day_cutoff
     today = day_label(cutoff)
@@ -197,6 +205,7 @@ def build(col, prev, now):
         "cards_learned": col.db.scalar("select count() from cards where queue in (1, 2, 3, -2, -3) or (queue = -1 and type != 0)"),
         "cards_new_left": col.db.scalar("select count() from cards where queue = 0"),
         "new_per_day": new_quota,
+        "debug": debug(col),
         "days": ordered,
     }
 
