@@ -50,11 +50,9 @@ def day_label(cutoff, days_back=0):
 
 def remaining(col):
     root = col.sched.deck_due_tree()
-    n = r = 0
+    n = l = r = 0
     for c in root.children:
-        n += c.new_count; r += c.review_count
-    cutoff, today = col.sched.day_cutoff, col.sched.today
-    l = col.db.scalar("select count() from cards where (queue = 1 and due < ?) or (queue = 3 and due <= ?)", cutoff, today)
+        n += c.new_count; l += c.learn_count; r += c.review_count
     return n, l, r
 
 
@@ -140,7 +138,32 @@ def reconstruct(col, cutoff, back, new_quota):
     touched = min(len(new_cards), new_quota) + len(due & studied)
     untouched = max(0, new_quota - len(new_cards)) + len(due - studied)
     left = untouched + len((new_cards | due) & unfinished)
-    return touched, untouched, left
+
+    # Did Anki show 0 / 0 / 0 at some moment that day? Replay the day's answers in order:
+    # all of the new quota and every due card touched, and no learning card due within
+    # the learn-ahead window (20 min). Once that happens the day counts as done, even if
+    # cards come back later (learning steps, lapses).
+    quota = min(new_quota, len(new_cards) + col.db.scalar("select count() from cards where queue = 0"))
+    ahead = 20 * 60 * 1000
+    pending = {c: start for c in due}  # carried-over cards are due from the start of the day
+    new_seen = set()
+
+    def zero(t):
+        return len(new_seen) >= quota and all(d > t + ahead for d in pending.values())
+
+    reached = zero(start) if quota == 0 else False
+    for cid, rid, ivl in rows:
+        if cid not in seen:
+            new_seen.add(cid)
+        if ivl < 0:
+            pending[cid] = rid + (-ivl) * 1000  # learning step, in seconds
+        elif ivl == 0:
+            pending[cid] = rid
+        else:
+            pending.pop(cid, None)  # graduated: not due again today
+        if not reached and zero(rid):
+            reached = True
+    return touched, untouched, left, reached
 
 
 def new_left_active(col):
@@ -185,12 +208,15 @@ def build(col, prev, now):
                 "select count() from cards where ((queue = 1 and due < ?) or (queue = 3 and due <= ?))"
                 " and id not in (select cid from revlog where id >= ?)", cutoff, col.sched.today, start)
             touched, untouched = e["done"], n + r + waiting_learn
+            reached = reconstruct(col, cutoff, 0, new_quota)[3] or e["left"] == 0
         else:
-            touched, untouched, e["left"] = reconstruct(col, cutoff, back_of[date], new_quota)
-        e["complete"] = e["left"] == 0
+            touched, untouched, e["left"], reached = reconstruct(col, cutoff, back_of[date], new_quota)
+        # once 0 was reached that day, it stays done
+        e["reached"] = bool(e.get("reached")) or reached
+        e["complete"] = e["reached"]
         total = touched + untouched
         rate = 1.0 if total == 0 else touched / total
-        e["rate"] = round(rate if e["complete"] else min(rate, 0.99), 4)
+        e["rate"] = 1.0 if e["complete"] else round(min(rate, 0.99), 4)
         for k in ("estimated", "fin", "done_at_snap", "load"):
             e.pop(k, None)
 

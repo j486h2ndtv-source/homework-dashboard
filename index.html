@@ -241,6 +241,7 @@ function render(){
   else if (next > best && best > 0) nudge = `終われば <b>${next}日連続</b> で、自己ベストを更新。`;
   else if (next === best && best > 1) nudge = `終われば <b>${next}日連続</b> で、自己ベストに並ぶ。`;
   else nudge = `終われば <b>${next}日連続</b>。`;
+  if (ok && left > 0) nudge += `<br>あとから出てきた復習 ${left}枚は、やればさらに定着する (完了はそのまま)。`;
 
   // 14-day chain: from the start (or 13 days ago) forward, so empty slots ahead are waiting to be filled
   let chain = "";
@@ -358,7 +359,7 @@ function render(){
     <div class="sh"><div><span class="lbl">Other homework</span><h2>Anki以外の宿題</h2></div></div>
     ${tl}
   </section>
-  <footer>Ankiの「今日」は ${esc(DATA.rollover || "4:00")} に切り替わります。新規･復習 (覚えている途中のカードも含む) がすべて0になった日を「完了」としています。数字は15分ごとに自動で更新されます。</footer>`;
+  <footer>Ankiの「今日」は ${esc(DATA.rollover || "4:00")} に切り替わります。新規･復習 (覚えている途中のカードも含む) がその日のうちに一度でも0になったら「完了」です。あとから復習が出てきても、完了は取り消しません。数字は15分ごとに自動で更新されます。</footer>`;
   showDetail(SEL || DATA.today, byDate);
   app.querySelectorAll(".day[data-d]").forEach(b => b.addEventListener("click", () => {
     SEL = b.dataset.d;
