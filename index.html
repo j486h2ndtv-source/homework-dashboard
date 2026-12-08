@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07080A" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Daily Anki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Shippori+Mincho:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Cherenkov v4: hairlines, thin type, cyan only on lines and dots, no fills behind text, no grid */
+:root{
+  color-scheme:light dark;
+  --bg:#FFFFFF;--surface:#F5F6F7;--rule:#E0E3E7;--rule-strong:#0A0C0F;
+  --ink:#0A0C0F;--ink2:#4C535B;--ink3:#686F78;--label:#686F78;
+  --cyan:#14E4F5;--cyan-line:rgba(20,228,245,.75);--dot-glow:none;
+  --serif:Didot,"Bodoni Moda","Times New Roman","Yu Mincho","Hiragino Mincho ProN","Shippori Mincho",serif;
+  --mincho:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Shippori Mincho",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans",system-ui,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#07080A;--surface:#0E1013;--rule:#24282E;--rule-strong:#ECEEF1;
+  --ink:#F2F4F6;--ink2:#A2A8B0;--ink3:#7C838C;--label:#14E4F5;
+  --cyan-line:rgba(20,228,245,.45);--dot-glow:0 0 10px rgba(20,228,245,.7);
+}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 var(--mincho);overflow-x:clip;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 clamp(20px,5vw,56px)}
+.lbl{font:500 10.5px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--label)}
+.num{font-family:var(--serif);font-weight:400;font-variant-numeric:lining-nums tabular-nums}
+.sub{color:var(--ink2)}
+.muted{color:var(--ink3)}
+
+/* top rule, full bleed */
+.top{border-bottom:1px solid var(--rule);position:relative}
+.top::before{content:"";position:absolute;left:0;top:-1px;height:1px;width:min(28vw,220px);background:var(--cyan);box-shadow:var(--dot-glow)}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;height:48px}
+.top .upd{font:400 11px/1 var(--sans);color:var(--ink3);letter-spacing:.04em}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;padding:clamp(28px,6vw,72px) 0 clamp(28px,5vw,56px)}
+h1{font:400 clamp(30px,5.4vw,46px)/1.15 var(--mincho);letter-spacing:-.01em;margin:10px 0 14px}
+.status{display:flex;align-items:baseline;gap:10px;margin:0 0 26px;font-size:16px}
+.status i{flex:none;width:6px;height:6px;border:1px solid var(--ink3);border-radius:50%;transform:translateY(-2px)}
+.status.ok i{background:var(--cyan);border-color:var(--cyan);box-shadow:var(--dot-glow)}
+.split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule-strong)}
+.split div{padding:12px 0 0;border-right:1px solid var(--rule);padding-left:14px}
+.split div:first-child{padding-left:0}
+.split div:last-child{border-right:0}
+.split .num{display:block;font-size:30px;line-height:1.15;margin-top:4px}
+.split small{font:400 11px var(--sans);color:var(--ink3);margin-left:2px}
+
+.ring{position:relative;aspect-ratio:1;width:min(100%,380px);justify-self:end}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ring .track{stroke:var(--rule);fill:none;stroke-width:1}
+.ring .tick{stroke:var(--ink3);stroke-width:1}
+.ring .arc{stroke:var(--cyan);fill:none;stroke-width:1.5;stroke-linecap:butt;transition:stroke-dashoffset .38s var(--ease)}
+.ring .head{fill:var(--cyan);filter:drop-shadow(0 0 4px rgba(20,228,245,.8))}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring .pct{font-size:clamp(76px,19vw,132px);line-height:.9;letter-spacing:-.02em}
+.ring .pct sup{font-size:.28em;letter-spacing:0;margin-left:4px;vertical-align:.95em;color:var(--ink2)}
+.ring .cap{margin-top:12px;font:400 12px/1.5 var(--sans);color:var(--ink3);letter-spacing:.04em}
+
+/* figures row */
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.figs>div{padding:22px 0 20px 20px;border-left:1px solid var(--rule)}
+.figs>div:first-child{border-left:0;padding-left:0}
+.figs .num{display:block;font-size:clamp(40px,7vw,60px);line-height:1;margin:12px 0 8px}
+.figs .num small{font:400 13px var(--mincho);color:var(--ink2);margin-left:4px;letter-spacing:0}
+.figs p{margin:0;font:400 12px/1.5 var(--sans);color:var(--ink3)}
+
+section{padding:clamp(36px,6vw,64px) 0 0}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1px solid var(--rule-strong);padding-bottom:10px;margin-bottom:6px}
+h2{font:400 22px/1.3 var(--mincho);margin:6px 0 0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font:400 11px var(--sans);color:var(--ink3)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend b{display:inline-block;width:14px;height:2px;background:var(--rule)}
+.legend b.c{background:var(--cyan)}
+.legend b.p{background:linear-gradient(90deg,var(--ink3) 50%,var(--rule) 50%)}
+
+/* calendar */
+.month{padding:20px 0 6px}
+.month h3{font:400 15px/1 var(--mincho);margin:0 0 12px;color:var(--ink2)}
+.month h3 .num{font-size:22px;color:var(--ink);margin-right:2px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--rule);border-top:1px solid var(--rule)}
+.cal .dow{font:500 10px/1 var(--sans);letter-spacing:.12em;color:var(--ink3);padding:8px 0 8px 8px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.day{appearance:none;background:none;color:inherit;font:inherit;text-align:left;border:0;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);
+  position:relative;aspect-ratio:1/.86;padding:7px 8px;cursor:pointer;min-height:44px}
+.day:disabled{cursor:default}
+.day .d{font:400 13px/1 var(--serif);color:var(--ink2)}
+.day.out .d{color:transparent}
+.day.fut .d{color:var(--rule)}
+.day .bar{position:absolute;left:8px;right:8px;bottom:9px;height:2px;background:var(--rule)}
+.day .bar i{display:block;height:100%;background:var(--ink3);transform-origin:left;animation:grow .36s var(--ease) both}
+.day.ok .bar i{background:var(--cyan);box-shadow:var(--dot-glow)}
+.day.ok .d{color:var(--ink)}
+.day .pre{position:absolute;left:8px;bottom:7px;width:4px;height:4px;border-radius:50%;background:var(--ink3);opacity:.6}
+.day.today::after{content:"";position:absolute;inset:3px;border:1px solid var(--ink);pointer-events:none}
+.day.sel{background:var(--surface)}
+.day:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+@keyframes grow{from{transform:scaleX(0)}}
+.detail{min-height:64px;padding:14px 0 4px;font-size:15px}
+.older{margin-top:28px;border-top:1px solid var(--rule)}
+.older summary{cursor:pointer;padding:14px 0;font-size:14px;color:var(--ink2);list-style:none}
+.older summary::-webkit-details-marker{display:none}
+.older summary::before{content:"+";display:inline-block;width:18px;font-family:var(--sans);color:var(--ink3)}
+.older[open] summary::before{content:"−"}
+.detail .lbl{display:block;margin-bottom:4px}
+
+/* homework */
+.tasks{list-style:none;margin:0;padding:0}
+.tasks li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:16px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--rule)}
+.tasks .subj{font:500 12px/1.4 var(--sans);color:var(--ink2);letter-spacing:.04em}
+.tasks .t{font-size:16px;line-height:1.55}
+.tasks .due{display:block;font:400 12px/1.5 var(--sans);color:var(--ink3);margin-top:2px}
+.tasks .due.late{color:var(--ink)}
+.st{display:inline-flex;align-items:center;gap:8px;font:400 12px var(--sans);color:var(--ink2);white-space:nowrap}
+.st i{width:7px;height:7px;border-radius:50%;border:1px solid var(--ink3)}
+.st.done i{background:var(--cyan);border-color:var(--cyan);box-shadow:var(--dot-glow)}
+.st.part i{background:linear-gradient(90deg,var(--ink3) 50%,transparent 50%)}
+.empty{padding:18px 0;color:var(--ink3);font-size:14px;border-bottom:1px solid var(--rule)}
+
+footer{padding:48px 0 56px;font:400 11px/1.8 var(--sans);color:var(--ink3)}
+.wait{padding:120px 0;text-align:center;color:var(--ink3)}
+
+@media (max-width:720px){
+  .hero{grid-template-columns:minmax(0,1fr);padding-top:24px}
+  .ring{justify-self:center;width:min(100%,320px);order:-1}
+  .figs{grid-template-columns:minmax(0,1fr)}
+  .figs>div{border-left:0;border-top:1px solid var(--rule);padding:18px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 12px}
+  .figs>div:first-child{border-top:0}
+  .figs .num{grid-column:2;grid-row:1/3;margin:0;font-size:44px}
+  .figs p{grid-column:1}
+  .tasks li{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+  .tasks .subj{grid-column:1/-1}
+  .day{padding:5px 5px}
+  .day .bar{left:5px;right:5px;bottom:6px}
+  .day .d{font-size:12px}
+  .cal .dow{padding-left:5px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><span class="lbl">Daily Anki</span><span class="upd" id="upd"></span></div></header>
+<main class="wrap" id="app"><p class="wait">読み込み中</p></main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const W = ["日","月","火","水","木","金","土"];
+const EXAM = "2027-02-15";
+const pd = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const md = s => { const d = pd(s); return `${d.getMonth()+1}/${d.getDate()}(${W[d.getDay()]})`; };
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const hm = t => { const d = new Date(t*1000); return `${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`; };
+const pct = r => r == null ? "—" : Math.floor(r*100);
+let DATA = null, TASKS = [], SEL = null;
+
+async function load(){
+  const q = "?t=" + Date.now();
+  try {
+    const r = await fetch("data.json" + q, {cache:"no-store"});
+    if (r.ok) DATA = await r.json();
+  } catch(e) {}
+  try {
+    const r = await fetch("tasks.json" + q, {cache:"no-store"});
+    if (r.ok) TASKS = (await r.json()).tasks || [];
+  } catch(e) {}
+  render();
+}
+
+function ring(rate){
+  const R = 47, C = 2*Math.PI*R, v = Math.max(0, Math.min(1, rate ?? 0));
+  const a = -Math.PI/2 + v*2*Math.PI, hx = 50 + R*Math.cos(a), hy = 50 + R*Math.sin(a);
+  let ticks = "";
+  for (let i=0;i<60;i++){ const t = i/60*2*Math.PI - Math.PI/2, l = i%15===0 ? 3.2 : 1.4;
+    ticks += `<line class="tick" x1="${50+(R+2)*Math.cos(t)}" y1="${50+(R+2)*Math.sin(t)}" x2="${50+(R+2+l)*Math.cos(t)}" y2="${50+(R+2+l)*Math.sin(t)}" vector-effect="non-scaling-stroke" opacity="${i%15===0?1:.45}"/>`; }
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${ticks}
+    <circle class="track" cx="50" cy="50" r="${R}" vector-effect="non-scaling-stroke"/>
+    <circle class="arc" cx="50" cy="50" r="${R}" transform="rotate(-90 50 50)" vector-effect="non-scaling-stroke"
+      stroke-dasharray="${C}" stroke-dashoffset="${C*(1-v)}"/>
+    ${v>0?`<circle class="head" cx="${hx}" cy="${hy}" r="1.3"/>`:""}</svg>`;
+}
+
+function render(){
+  const app = $("#app");
+  if (!DATA){ app.innerHTML = `<p class="wait">最初の集計を待っています。15分ほどで表示されます。</p>`; return; }
+  const days = DATA.days || [];
+  const byDate = Object.fromEntries(days.map(e => [e.date, e]));
+  const t = byDate[DATA.today] || {done:0,left:0,rate:0};
+  const ok = t.complete;
+  const left = t.left ?? 0;
+  $("#upd").textContent = `${md(iso(new Date(DATA.updated*1000)))} ${hm(DATA.updated)} 更新`;
+
+  const now = new Date(); const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const toExam = Math.round((pd(EXAM) - today)/864e5);
+
+  const hero = `
+  <div class="hero">
+    <div>
+      <span class="lbl">Today — ${esc(md(DATA.today))}</span>
+      <h1>今日のAnki</h1>
+      <p class="status ${ok?"ok":""}"><i></i><span>${ok
+        ? "今日の分は完了しています。"
+        : `あと <span class="num">${left}</span> 枚で今日の分が終わります。`}</span></p>
+      <div class="split">
+        <div><span class="lbl">New</span><span class="num">${t.left_new ?? 0}</span><small>新規 残り</small></div>
+        <div><span class="lbl">Review</span><span class="num">${t.left_review ?? 0}</span><small>復習 残り</small></div>
+        <div><span class="lbl">Learning</span><span class="num">${t.left_learn ?? 0}</span><small>学習中</small></div>
+      </div>
+    </div>
+    <div class="ring">${ring(t.rate)}
+      <div class="c"><span class="lbl">Progress</span>
+        <span class="pct num">${pct(t.rate)}<sup>%</sup></span>
+        <span class="cap">今日 ${t.done ?? 0}枚 終了 ･ ${esc(DATA.rollover || "4:00")} で切り替え</span></div>
+    </div>
+  </div>
+  <div class="figs">
+    <div><span class="lbl">Streak</span><span class="num">${DATA.streak}<small>日</small></span><p>連続で完了 ･ 最長 ${DATA.best_streak}日</p></div>
+    <div><span class="lbl">Average</span><span class="num">${pct(DATA.avg_rate)}<small>${DATA.avg_rate==null?"":"%"}</small></span><p>これまでの平均達成率 ･ 完了 ${DATA.complete_days}/${DATA.tracked_days}日</p></div>
+    <div><span class="lbl">Exam</span><span class="num">${toExam}<small>日</small></span><p>学年末試験 ${md(EXAM)} まで</p></div>
+  </div>`;
+
+  // calendar: months from first recorded day to current month, newest first
+  const first = days.length ? pd(days[0].date) : today;
+  const since = DATA.tracking_since;
+  let months = [];
+  for (let d = new Date(today.getFullYear(), today.getMonth(), 1); d >= new Date(first.getFullYear(), first.getMonth(), 1); d.setMonth(d.getMonth()-1))
+    months.push(new Date(d));
+  const sm = since.slice(0,7);
+  const monthHtml = m => {
+    const y = m.getFullYear(), mo = m.getMonth(), n = new Date(y, mo+1, 0).getDate();
+    const lead = (new Date(y, mo, 1).getDay() + 6) % 7;
+    let cells = ["月","火","水","木","金","土","日"].map(w => `<div class="dow">${w}</div>`).join("");
+    for (let i=0;i<lead;i++) cells += `<div class="day out" aria-hidden="true"></div>`;
+    for (let k=1;k<=n;k++){
+      const ds = iso(new Date(y, mo, k)), e = byDate[ds];
+      const fut = ds > DATA.today;
+      let cls = "day", inner = `<span class="d">${k}</span>`;
+      if (fut) cls += " fut";
+      else if (e && e.complete != null){
+        cls += e.complete ? " ok" : "";
+        inner += `<span class="bar"><i style="width:${Math.max(e.complete?100:0, Math.round((e.rate||0)*100))}%"></i></span>`;
+      } else if (ds >= since && !fut) {
+        inner += `<span class="bar"></span>`;
+      } else if (e && e.done) inner += `<span class="pre"></span>`;
+      if (ds === DATA.today) cls += " today";
+      if (ds === SEL) cls += " sel";
+      cells += `<button class="${cls}" data-d="${ds}" ${fut?"disabled":""} aria-label="${md(ds)}">${inner}</button>`;
+    }
+    const rest = (7 - (lead + n) % 7) % 7;
+    for (let i=0;i<rest;i++) cells += `<div class="day out" aria-hidden="true"></div>`;
+    return `<div class="month"><h3><span class="num">${mo+1}</span>月 <span class="muted">${y}</span></h3><div class="cal">${cells}</div></div>`;
+  };
+  const key = m => iso(m).slice(0,7);
+  const recent = months.filter(m => key(m) >= sm), older = months.filter(m => key(m) < sm);
+  const cal = recent.map(monthHtml).join("") + (older.length ? `<details class="older"><summary>記録の開始前 <span class="muted">(Ankiをやった日に点)</span></summary>${older.map(monthHtml).join("")}</details>` : "");
+
+  const tasks = TASKS.slice().sort((a,b) => (a.status==="完了") - (b.status==="完了") || String(a.due).localeCompare(String(b.due)));
+  const tl = tasks.length ? `<ul class="tasks">${tasks.map(x => {
+      const late = x.status !== "完了" && x.due && x.due < iso(today);
+      const cls = x.status === "完了" ? "done" : x.status === "一部" ? "part" : "";
+      return `<li><span class="subj">${esc(x.subject)}</span>
+        <div><div class="t">${esc(x.title)}</div><span class="due ${late?"late":""}">${x.due?esc(md(x.due))+" まで":""}${late?" ･ 期限切れ":""}</span></div>
+        <span class="st ${cls}"><i></i>${esc(x.status || "未着手")}</span></li>`; }).join("")}</ul>`
+    : `<p class="empty">今はAnki以外の宿題はありません。</p>`;
+
+  app.innerHTML = hero + `
+  <section>
+    <div class="sh"><div><span class="lbl">History</span><h2>毎日の記録</h2></div>
+      <div class="legend"><span><b class="c"></b>完了</span><span><b class="p"></b>途中まで</span><span><b></b>未着手</span></div></div>
+    <div class="detail" id="detail" aria-live="polite"></div>
+    ${cal}
+  </section>
+  <section>
+    <div class="sh"><div><span class="lbl">Other homework</span><h2>Anki以外の宿題</h2></div></div>
+    ${tl}
+  </section>
+  <footer>Ankiの「今日」は ${esc(DATA.rollover || "4:00")} に切り替わります。新規･復習･学習中がすべて0になった日を「完了」としています。数字は15分ごとに自動で更新されます。<br>記録の開始: ${esc(md(since))}</footer>`;
+  showDetail(SEL || DATA.today, byDate);
+  app.querySelectorAll(".day[data-d]").forEach(b => b.addEventListener("click", () => {
+    SEL = b.dataset.d;
+    app.querySelectorAll(".day.sel").forEach(x => x.classList.remove("sel"));
+    b.classList.add("sel");
+    showDetail(SEL, byDate);
+  }));
+}
+
+function showDetail(ds, byDate){
+  const e = byDate[ds], el = $("#detail"); if (!el) return;
+  let s;
+  if (!e || (!e.done && e.complete == null)) s = ds < DATA.tracking_since ? "記録の開始前で、学習はありません。" : "記録がありません。";
+  else if (e.complete == null) s = `学習 ${e.done}枚 (新規 ${e.new} ･ 復習 ${e.review})。記録の開始前なので、達成かどうかは出していません。`;
+  else s = `${e.complete ? "完了" : (ds === DATA.today ? "途中" : "未完了")} ･ 達成率 ${pct(e.rate)}% ･ 学習 ${e.done}枚 (新規 ${e.new} ･ 復習 ${e.review})${e.left ? ` ･ 残り ${e.left}枚` : ""}`;
+  el.innerHTML = `<span class="lbl">${esc(md(ds))}</span>${esc(s)}`;
+}
+
+load();
+setInterval(load, 5*60*1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+}
+</script>
+</body>
+</html>
