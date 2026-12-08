@@ -61,7 +61,7 @@ h1{font:400 clamp(30px,5.4vw,46px)/1.15 var(--mincho);letter-spacing:-.01em;marg
 .ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .ring .track{stroke:var(--rule);fill:none;stroke-width:1}
 .ring .tick{stroke:var(--ink3);stroke-width:1}
-.ring .arc{stroke:var(--cyan);fill:none;stroke-width:1.5;stroke-linecap:butt;transition:stroke-dashoffset .38s var(--ease)}
+.ring .arc{stroke:var(--cyan);fill:none;stroke-width:.45;stroke-linecap:butt;transition:stroke-dashoffset .38s var(--ease)}
 .ring .head{fill:var(--cyan);filter:drop-shadow(0 0 4px rgba(20,228,245,.8))}
 .ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .ring .pct{font-size:clamp(76px,19vw,132px);line-height:.9;letter-spacing:-.02em}
@@ -186,8 +186,8 @@ function ring(rate){
     ticks += `<line class="tick" x1="${50+(R+2)*Math.cos(t)}" y1="${50+(R+2)*Math.sin(t)}" x2="${50+(R+2+l)*Math.cos(t)}" y2="${50+(R+2+l)*Math.sin(t)}" vector-effect="non-scaling-stroke" opacity="${i%15===0?1:.45}"/>`; }
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${ticks}
     <circle class="track" cx="50" cy="50" r="${R}" vector-effect="non-scaling-stroke"/>
-    <circle class="arc" cx="50" cy="50" r="${R}" transform="rotate(-90 50 50)" vector-effect="non-scaling-stroke"
-      stroke-dasharray="${C}" stroke-dashoffset="${C*(1-v)}"/>
+    ${v>0?`<circle class="arc" cx="50" cy="50" r="${R}" transform="rotate(-90 50 50)"
+      stroke-dasharray="${C}" stroke-dashoffset="${C*(1-v)}"/>`:""}
     ${v>0?`<circle class="head" cx="${hx}" cy="${hy}" r="1.3"/>`:""}</svg>`;
 }
 
@@ -226,7 +226,7 @@ function render(){
   </div>
   <div class="figs">
     <div><span class="lbl">Streak</span><span class="num">${DATA.streak}<small>日</small></span><p>連続で完了 ･ 最長 ${DATA.best_streak}日</p></div>
-    <div><span class="lbl">Average</span><span class="num">${pct(DATA.avg_rate)}<small>${DATA.avg_rate==null?"":"%"}</small></span><p>これまでの平均達成率 ･ 完了 ${DATA.complete_days}/${DATA.tracked_days}日</p></div>
+    <div><span class="lbl">Average</span>${DATA.avg_rate==null?`<span class="num"><small>明日から</small></span>`:`<span class="num">${pct(DATA.avg_rate)}<small>%</small></span>`}<p>これまでの平均達成率 ･ 完了 ${DATA.complete_days}/${DATA.tracked_days}日</p></div>
     <div><span class="lbl">Exam</span><span class="num">${toExam}<small>日</small></span><p>学年末試験 ${md(EXAM)} まで</p></div>
   </div>`;
 
