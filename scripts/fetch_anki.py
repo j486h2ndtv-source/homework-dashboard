@@ -12,6 +12,7 @@ from anki.sync_pb2 import SyncAuth
 JST = timezone(timedelta(hours=9))
 OUT = sys.argv[1] if len(sys.argv) > 1 else "data.json"
 TRACK_FROM = "2026-12-06"  # the first day the daily Anki homework applied
+DECK = "3rd Term"  # only this deck (and its subdecks) is the homework
 
 
 def sync_download(col, user, pw):
@@ -26,6 +27,19 @@ def sync_download(col, user, pw):
         col.close_for_full_sync()
         col.full_upload_or_download(auth=auth, server_usn=out.server_media_usn, upload=False)
         col.reopen(after_full_sync=True)
+
+
+def keep_only_deck(col, name):
+    """Drop every card outside the homework deck from this throwaway local copy.
+
+    The copy is never synced back, so this does not touch AnkiWeb.
+    """
+    did = col.decks.id_for_name(name)
+    if not did:
+        raise SystemExit(f"deck not found: {name}")
+    ids = ",".join(str(d) for d in [did] + [d for _, d in col.decks.children(did)])
+    col.db.execute(f"delete from cards where did not in ({ids}) and odid not in ({ids})")
+    col.db.execute("delete from revlog where cid not in (select id from cards)")
 
 
 def day_label(cutoff, days_back=0):
@@ -232,6 +246,7 @@ def main():
     col = Collection(os.path.join(tmp, "collection.anki2"))
     try:
         sync_download(col, user, pw)
+        keep_only_deck(col, DECK)
         data = build(col, prev, int(time.time()))
     finally:
         col.close()
