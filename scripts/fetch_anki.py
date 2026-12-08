@@ -104,6 +104,12 @@ def reconstruct(col, cutoff, back, new_quota):
             day_of_review = (rid - start) // 86400000  # negative: days before this one
             if day_of_review + ivl <= 0:
                 due.add(cid)
+    # a card can only have been due then if it is still due now or was answered since;
+    # this drops cards that were later rescheduled, forgotten or moved out of the way
+    still = set(col.db.list(
+        "select id from cards where (queue = 2 and due <= ?) or queue in (1, 3)", col.sched.today))
+    still |= set(col.db.list("select distinct cid from revlog where id >= ?", start))
+    due &= still
     rows = col.db.all("select cid, id, ivl from revlog where id >= ? and id < ? and type in (0,1,2,3) order by id", start, end)
     seen = set(c for c, _ in col.db.all("select distinct cid, 0 from revlog where id < ?", start))
     final = {}
@@ -188,6 +194,9 @@ def build(col, prev, now):
         "complete_days": sum(1 for e in finished if e["complete"]),
         "tracked_days": len(finished),
         "avg_rate": rate_all,
+        "cards_learned": col.db.scalar("select count() from cards where queue in (1, 2, 3, -2, -3) or (queue = -1 and type != 0)"),
+        "cards_new_left": col.db.scalar("select count() from cards where queue = 0"),
+        "new_per_day": new_quota,
         "days": ordered,
     }
 
