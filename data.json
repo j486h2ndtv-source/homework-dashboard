@@ -1,5 +1,5 @@
 {
- "updated": 1797036376,
+ "updated": 1797088933,
  "today": "2026-12-12",
  "rollover": "04:00",
  "tracking_since": "2026-12-06",
@@ -99,12 +99,12 @@
    "done": 98,
    "new": 50,
    "review": 48,
-   "answers": 158,
-   "left": 5,
+   "answers": 163,
+   "left": 2,
    "left_new": 0,
-   "left_learn": 5,
+   "left_learn": 2,
    "left_review": 0,
-   "snap": 1797036376,
+   "snap": 1797088933,
    "reached": true,
    "complete": true,
    "rate": 1.0
