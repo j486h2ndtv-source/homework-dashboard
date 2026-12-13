@@ -1,15 +1,15 @@
 {
- "updated": 1797088933,
- "today": "2026-12-12",
+ "updated": 1797141755,
+ "today": "2026-12-13",
  "rollover": "04:00",
  "tracking_since": "2026-12-06",
  "streak": 1,
  "best_streak": 1,
- "complete_days": 1,
- "tracked_days": 6,
- "avg_rate": 0.27,
+ "complete_days": 2,
+ "tracked_days": 7,
+ "avg_rate": 0.3743,
  "cards_learned": 131,
- "cards_new_left": 0,
+ "cards_new_left": 313,
  "new_per_day": 50,
  "days": [
   {
@@ -108,6 +108,21 @@
    "reached": true,
    "complete": true,
    "rate": 1.0
+  },
+  {
+   "date": "2026-12-13",
+   "left": 58,
+   "left_new": 50,
+   "left_learn": 2,
+   "left_review": 6,
+   "snap": 1797141755,
+   "done": 0,
+   "new": 0,
+   "review": 0,
+   "answers": 0,
+   "reached": false,
+   "complete": false,
+   "rate": 0.0
   }
  ]
 }
