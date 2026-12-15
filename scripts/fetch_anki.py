@@ -12,7 +12,8 @@ from anki.sync_pb2 import SyncAuth
 JST = timezone(timedelta(hours=9))
 OUT = sys.argv[1] if len(sys.argv) > 1 else "data.json"
 TRACK_FROM = "2026-12-06"  # the first day the daily Anki homework applied
-DECK = "3rd Term"  # only this deck (and its subdecks) is the homework
+# only this deck (and its subdecks) counts; empty = every deck
+DECK = os.environ.get("ANKI_DECK", "3rd Term")
 
 
 def sync_download(col, user, pw):
@@ -272,7 +273,8 @@ def main():
     col = Collection(os.path.join(tmp, "collection.anki2"))
     try:
         sync_download(col, user, pw)
-        keep_only_deck(col, DECK)
+        if DECK:
+            keep_only_deck(col, DECK)
         data = build(col, json.loads(json.dumps(prev)), int(time.time()))
     finally:
         col.close()

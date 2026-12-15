@@ -159,7 +159,16 @@ h2{font:400 22px/1.3 var(--mincho);margin:6px 0 0}
 .st.part i{background:linear-gradient(90deg,var(--ink3) 50%,transparent 50%)}
 .empty{padding:18px 0;color:var(--ink3);font-size:14px;border-bottom:1px solid var(--rule)}
 
-footer{padding:48px 0 56px;font:400 11px/1.8 var(--sans);color:var(--ink3)}
+.switch{padding:0 0 64px}
+.switch button{appearance:none;background:none;color:var(--ink);font:400 17px var(--mincho);width:100%;min-height:64px;display:flex;align-items:center;gap:16px;
+  border:0;border-top:1px solid var(--rule-strong);border-bottom:1px solid var(--rule);padding:18px 0;cursor:pointer;text-align:left;position:relative}
+.switch button span:nth-child(2){flex:1}
+.switch button i{font-style:normal;font-family:var(--sans);color:var(--ink3);transition:transform .3s var(--ease)}
+.switch button::after{content:"";position:absolute;left:0;top:-1px;height:1px;width:0;background:var(--cyan);box-shadow:var(--glow);transition:width .38s var(--ease)}
+.switch button:hover::after,.switch button:focus-visible::after{width:100%}
+.switch button:hover i{transform:translateX(4px)}
+.switch button:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+footer{padding:48px 0 32px;font:400 11px/1.8 var(--sans);color:var(--ink3)}
 .wait{padding:120px 0;text-align:center;color:var(--ink3)}
 
 @media (max-width:720px){
@@ -179,7 +188,7 @@ footer{padding:48px 0 56px;font:400 11px/1.8 var(--sans);color:var(--ink3)}
 </style>
 </head>
 <body>
-<header class="top"><span class="beam" id="beam"></span><div class="wrap"><span class="lbl">Daily Anki</span><span class="upd" id="upd"></span></div></header>
+<header class="top"><span class="beam" id="beam"></span><div class="wrap"><span class="lbl">Daily Anki <span id="mode" style="color:var(--ink3);margin-left:8px"></span></span><span class="upd" id="upd"></span></div></header>
 <main class="wrap" id="app"><p class="wait">Ankiの進み具合を読み込んでいます</p></main>
 
 <script>
@@ -195,11 +204,17 @@ const hm = t => { const d = new Date(t*1000); return `${d.getHours()}:${String(d
 const pct = r => r == null ? "—" : Math.floor(r*100);
 const fmt = n => Number(n || 0).toLocaleString("ja-JP");
 let DATA = null, TASKS = [], SEL = null;
+let MODE = location.hash === "#teacher" ? "teacher" : "student";
+const T = () => MODE === "teacher";
 
 async function load(){
   const q = "?t=" + Date.now();
-  try { const r = await fetch("data.json" + q, {cache:"no-store"}); if (r.ok) DATA = await r.json(); } catch(e) {}
-  try { const r = await fetch("tasks.json" + q, {cache:"no-store"}); if (r.ok) TASKS = (await r.json()).tasks || []; } catch(e) {}
+  const mode = MODE;
+  let data = null, tasks = [];
+  try { const r = await fetch((T() ? "data-teacher.json" : "data.json") + q, {cache:"no-store"}); if (r.ok) data = await r.json(); } catch(e) {}
+  if (!T()) try { const r = await fetch("tasks.json" + q, {cache:"no-store"}); if (r.ok) tasks = (await r.json()).tasks || []; } catch(e) {}
+  if (mode !== MODE) return;  // switched while loading
+  DATA = data; TASKS = tasks;
   render();
 }
 
@@ -226,7 +241,8 @@ function ring(rate){
 
 function render(){
   const app = $("#app");
-  if (!DATA){ app.innerHTML = `<p class="wait">最初の集計を待っています。15分ほどで表示されます。</p>`; return; }
+  $("#mode").textContent = T() ? "Teacher" : "";
+  if (!DATA){ app.innerHTML = `<p class="wait">${T() ? "先生のAnkiの数字はまだありません。" : "最初の集計を待っています。15分ほどで表示されます。"}</p>${switcher()}`; return; }
   const days = DATA.days || [];
   const byDate = Object.fromEntries(days.map(e => [e.date, e]));
   const t = byDate[DATA.today] || {done:0,left:0,rate:0};
@@ -297,11 +313,11 @@ function render(){
     <div class="blk"><span class="lbl">Learned</span>
       <div class="fig"><span class="num">${fmt(learned)}</span><small>枚 覚えてきた</small></div>
       <div class="track2"><span class="fill" style="width:${share*100}%"></span>
-        <span class="m" style="left:${examShare*100}%"></span>
-        <span class="ml ${examShare > .8 ? "r" : ""}" style="left:${examShare*100}%">試験の日</span></div>
+        ${T() ? "" : `<span class="m" style="left:${examShare*100}%"></span>
+        <span class="ml ${examShare > .8 ? "r" : ""}" style="left:${examShare*100}%">試験の日</span>`}</div>
       <p style="margin-top:22px">${newLeft
-        ? `新規は残り <b>${fmt(newLeft)}枚</b>。毎日続ければ <b>${esc(md(iso(finish)))}</b> に全部終わる${beforeExam >= 0 ? ` (試験の${beforeExam}日前)` : ""}。`
-        : "新規カードはすべて終わっています。"} 学年末試験 ${md(EXAM)} まで <b>${toExam}日</b>。</p></div>
+        ? `新規は残り <b>${fmt(newLeft)}枚</b>。毎日続ければ <b>${esc(md(iso(finish)))}</b> に全部終わる${beforeExam >= 0 && !T() ? ` (試験の${beforeExam}日前)` : ""}。`
+        : "新規カードはすべて終わっています。"}${T() ? "" : ` 学年末試験 ${md(EXAM)} まで <b>${toExam}日</b>。`}</p></div>
   </div>`;
 
   // cards finished per day
@@ -359,11 +375,11 @@ function render(){
     <div class="detail" id="detail" aria-live="polite"></div>
     ${cal}
   </section>
-  <section>
+  ${T() ? "" : `<section>
     <div class="sh"><div><span class="lbl">Other homework</span><h2>Anki以外の宿題</h2></div></div>
     ${tl}
-  </section>
-  <footer>Ankiの「今日」は ${esc(DATA.rollover || "4:00")} に切り替わります。新規･復習 (覚えている途中のカードも含む) がその日のうちに一度でも0になったら「完了」です。あとから復習が出てきても、完了は取り消しません。数字は15分ごとに自動で更新されます。</footer>`;
+  </section>`}
+  <footer>Ankiの「今日」は ${esc(DATA.rollover || "4:00")} に切り替わります。新規･復習 (覚えている途中のカードも含む) がその日のうちに一度でも0になったら「完了」です。あとから復習が出てきても、完了は取り消しません。数字は15分ごとに自動で更新されます。</footer>${switcher()}`;
   showDetail(SEL || DATA.today, byDate);
   app.querySelectorAll(".day[data-d]").forEach(b => b.addEventListener("click", () => {
     SEL = b.dataset.d;
@@ -372,6 +388,19 @@ function render(){
     showDetail(SEL, byDate);
   }));
 }
+
+function switcher(){
+  return `<div class="switch"><button id="sw" type="button"><span class="lbl">${T() ? "Student" : "Teacher"}</span>
+    <span>${T() ? "生徒のAnkiに戻る" : "先生のAnkiを見る"}</span><i aria-hidden="true">→</i></button></div>`;
+}
+document.addEventListener("click", ev => {
+  if (!ev.target.closest("#sw")) return;
+  MODE = T() ? "student" : "teacher";
+  history.replaceState(null, "", T() ? "#teacher" : location.pathname);
+  DATA = null; SEL = null; window.scrollTo({top:0});
+  $("#app").innerHTML = `<p class="wait">読み込んでいます</p>`;
+  load();
+});
 
 function showDetail(ds, byDate){
   const e = byDate[ds], el = $("#detail"); if (!el) return;

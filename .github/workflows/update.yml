@@ -34,9 +34,18 @@ jobs:
           ANKI_USER: ${{ secrets.ANKI_USER }}
           ANKI_PASS: ${{ secrets.ANKI_PASS }}
         run: python scripts/fetch_anki.py data.json
+      - name: Same for the teacher's account (every deck)
+        env:
+          ANKI_USER: ${{ secrets.ANKI_USER_TEACHER }}
+          ANKI_PASS: ${{ secrets.ANKI_PASS_TEACHER }}
+          ANKI_DECK: ""
+        run: |
+          if [ -z "$ANKI_USER" ]; then echo "no teacher account yet"; exit 0; fi
+          python scripts/fetch_anki.py data-teacher.json
       - name: Commit if changed
         run: |
           git add data.json
+          [ -f data-teacher.json ] && git add data-teacher.json
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git config user.name "anki-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
