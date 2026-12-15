@@ -113,7 +113,11 @@ h2{font:400 22px/1.3 var(--mincho);margin:6px 0 0}
 .legend b.p{background:linear-gradient(90deg,var(--ink3) 50%,var(--rule) 50%)}
 
 /* bars: cards per day */
-.bars{display:flex;align-items:flex-end;gap:6px;height:120px;padding:18px 0 0;border-bottom:1px solid var(--rule);overflow-x:auto}
+.bx{overflow-x:auto;overscroll-behavior-x:contain}
+.bars{display:flex;align-items:flex-end;gap:6px;height:120px;padding:18px 0 0;border-bottom:1px solid var(--rule)}
+.bars{position:relative}
+.bars .ql{position:absolute;left:0;right:0;border-top:1px dashed var(--ink3);pointer-events:none}
+.bars .ql em{position:absolute;right:0;top:3px;font:400 10px var(--sans);font-style:normal;color:var(--ink3)}
 .bars .b{flex:1 0 18px;max-width:44px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
 .bars .b span{font:400 11px var(--serif);color:var(--ink3);margin-bottom:4px}
 .bars .b i{display:block;width:1px;background:var(--ink3);min-height:1px;transform-origin:bottom;animation:rise .36s var(--ease) both}
@@ -236,7 +240,19 @@ function ring(rate){
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${ticks}
     <circle class="track" cx="50" cy="50" r="${R}"/>
     ${v>0?`<circle class="arc" cx="50" cy="50" r="${R}" transform="rotate(-90 50 50)" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-v)}"/>
-    <circle class="head2" cx="${hx}" cy="${hy}" r="1.2"/>`:""}</svg>`;
+    <circle class="head2" cx="${hx}" cy="${hy}" r="1.2"/>`:""}${over(rate)}</svg>`;
+}
+
+// past 100%: a second, inner lap for the extra cards (and a third, a fourth...)
+function over(rate){
+  let out = "", r = rate ?? 0, lap = 0;
+  while (r > 1 && lap < 4){
+    r -= 1; lap++;
+    const R2 = 46 - lap * 4.5, C2 = 2*Math.PI*R2, v2 = Math.min(1, r);
+    out += `<circle class="track" cx="50" cy="50" r="${R2}" opacity=".6"/>
+      <circle class="arc" cx="50" cy="50" r="${R2}" transform="rotate(-90 50 50)" stroke-dasharray="${C2}" stroke-dashoffset="${C2*(1-v2)}"/>`;
+  }
+  return out;
 }
 
 function render(){
@@ -247,9 +263,11 @@ function render(){
   const byDate = Object.fromEntries(days.map(e => [e.date, e]));
   const t = byDate[DATA.today] || {done:0,left:0,rate:0};
   const ok = !!t.complete, left = t.left ?? 0;
+  const Q = DATA.quota, extra = Q ? Math.max(0, (t.done || 0) - Q) : 0;
+  const verb = Q ? "達成すれば" : "終われば";
   const reviewLeft = (t.left_review ?? 0) + (t.left_learn ?? 0);
   $("#upd").textContent = `${md(iso(new Date(DATA.updated*1000)))} ${hm(DATA.updated)} 更新`;
-  $("#beam").style.width = `${Math.round((t.rate || 0) * 100)}%`;
+  $("#beam").style.width = `${Math.min(100, Math.round((t.rate || 0) * 100))}%`;
 
   const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const toExam = Math.round((pd(EXAM) - today) / 864e5);
@@ -258,10 +276,11 @@ function render(){
   const next = DATA.streak + (ok ? 0 : 1), best = DATA.best_streak;
   let nudge;
   if (ok) nudge = DATA.streak >= best && DATA.streak > 1 ? `<b>${DATA.streak}日連続</b>、自己ベストを更新中。` : `<b>${DATA.streak}日連続</b>。明日もこの調子で。`;
-  else if (next > best && best > 0) nudge = `終われば <b>${next}日連続</b> で、自己ベストを更新。`;
-  else if (next === best && best > 1) nudge = `終われば <b>${next}日連続</b> で、自己ベストに並ぶ。`;
-  else nudge = `終われば <b>${next}日連続</b>。`;
-  if (ok && left > 0) nudge += `<br>あとから出てきた復習 ${left}枚は、やればさらに定着する (完了はそのまま)。`;
+  else if (next > best && best > 0) nudge = `${verb} <b>${next}日連続</b> で、自己ベストを更新。`;
+  else if (next === best && best > 1) nudge = `${verb} <b>${next}日連続</b> で、自己ベストに並ぶ。`;
+  else nudge = `${verb} <b>${next}日連続</b>。`;
+  if (Q && extra > 0) nudge = `<b>+${extra}枚</b>、限界突破中。` + nudge;
+  if (!Q && ok && left > 0) nudge += `<br>あとから出てきた復習 ${left}枚は、やればさらに定着する (完了はそのまま)。`;
 
   // 14-day chain: from the start (or 13 days ago) forward, so empty slots ahead are waiting to be filled
   let chain = "";
@@ -291,18 +310,20 @@ function render(){
       <div class="deadline"><span class="lbl">Today — ${esc(md(DATA.today))}</span>
         ${ok ? "" : `<span class="cd" id="cd">締切まで ${deadline()}</span>`}</div>
       <p class="head">${ok
-        ? `<span class="done">今日の分は、完了。</span>`
-        : `<span class="big num">${left}</span>枚で今日の分が終わる`}</p>
+        ? `<span class="done">${Q ? "ノルマ達成。" : "今日の分は、完了。"}</span>`
+        : `<span class="big num">${left}</span>${Q ? `枚でノルマ ${Q}枚 達成` : "枚で今日の分が終わる"}`}</p>
       <p class="nudge">${nudge}</p>
       <div class="split">
-        <div><span class="lbl">New</span><span class="num">${t.left_new ?? 0}</span><small>新規 残り</small></div>
-        <div><span class="lbl">Review</span><span class="num">${reviewLeft}</span><small>復習 残り</small></div>
+        ${Q ? `<div><span class="lbl">New</span><span class="num">${t.new ?? 0}</span><small>今日の新規</small></div>
+        <div><span class="lbl">Review</span><span class="num">${t.review ?? 0}</span><small>今日の復習</small></div>`
+        : `<div><span class="lbl">New</span><span class="num">${t.left_new ?? 0}</span><small>新規 残り</small></div>
+        <div><span class="lbl">Review</span><span class="num">${reviewLeft}</span><small>復習 残り</small></div>`}
       </div>
     </div>
     <div class="ring" style="--o:${ok ? 1 : (t.rate || 0) * .6}">${ring(t.rate)}
       <div class="c"><span class="lbl">Progress</span>
         <span class="pct num">${pct(t.rate)}<sup>%</sup></span>
-        <span class="cap">今日 ${t.done ?? 0}枚 学習</span></div>
+        <span class="cap">${Q ? `今日 ${fmt(t.done)} / ${Q}枚` : `今日 ${t.done ?? 0}枚 学習`}</span></div>
     </div>
   </div>
   <div class="blocks">
@@ -315,7 +336,7 @@ function render(){
       <div class="track2"><span class="fill" style="width:${share*100}%"></span>
         ${T() ? "" : `<span class="m" style="left:${examShare*100}%"></span>
         <span class="ml ${examShare > .8 ? "r" : ""}" style="left:${examShare*100}%">試験の日</span>`}</div>
-      <p style="margin-top:22px">${newLeft
+      <p style="margin-top:22px">${Q ? `新規は残り <b>${fmt(newLeft)}枚</b>。` : newLeft
         ? `新規は残り <b>${fmt(newLeft)}枚</b>。毎日続ければ <b>${esc(md(iso(finish)))}</b> に全部終わる${beforeExam >= 0 && !T() ? ` (試験の${beforeExam}日前)` : ""}。`
         : "新規カードはすべて終わっています。"}${T() ? "" : ` 学年末試験 ${md(EXAM)} まで <b>${toExam}日</b>。`}</p></div>
   </div>`;
@@ -323,8 +344,10 @@ function render(){
   // cards finished per day
   const tracked = days.filter(e => e.complete != null);
   const max = Math.max(10, ...tracked.map(e => e.done || 0));
-  const bars = `<div class="bars">${tracked.map(e => `<div class="b ${e.complete ? "ok" : ""}"><span>${e.done || 0}</span><i style="height:${Math.round((e.done||0)/max*80)}px"></i></div>`).join("")}</div>
-    <div class="bdates">${tracked.map(e => { const d = pd(e.date); return `<span>${d.getMonth()+1}/${d.getDate()}</span>`; }).join("")}</div>`;
+  const ql = Q ? `<span class="ql" style="bottom:${Math.round(Q/max*80)}px"><em>${Q}</em></span>` : "";
+  const mw = `min-width:${tracked.length * 30}px`;
+  const bars = `<div class="bx" id="bx"><div class="bars" style="${mw}">${ql}${tracked.map(e => `<div class="b ${e.complete ? "ok" : ""}"><span>${e.done || 0}</span><i style="height:${Math.round((e.done||0)/max*80)}px"></i></div>`).join("")}</div>
+    <div class="bdates" style="${mw}">${tracked.map(e => { const d = pd(e.date); return `<span>${d.getMonth()+1}/${d.getDate()}</span>`; }).join("")}</div></div>`;
 
   // calendar from the first tracked month, newest first
   const since = DATA.tracking_since, first = pd(since);
@@ -381,6 +404,7 @@ function render(){
   </section>`}
   <footer>Ankiの「今日」は ${esc(DATA.rollover || "4:00")} に切り替わります。新規･復習 (覚えている途中のカードも含む) がその日のうちに一度でも0になったら「完了」です。あとから復習が出てきても、完了は取り消しません。数字は15分ごとに自動で更新されます。</footer>${switcher()}`;
   showDetail(SEL || DATA.today, byDate);
+  const bx = $("#bx"); if (bx) bx.scrollLeft = bx.scrollWidth;
   app.querySelectorAll(".day[data-d]").forEach(b => b.addEventListener("click", () => {
     SEL = b.dataset.d;
     app.querySelectorAll(".day.sel").forEach(x => x.classList.remove("sel"));

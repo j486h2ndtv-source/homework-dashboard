@@ -15,6 +15,8 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else "data.json"
 TRACK_FROM = os.environ.get("TRACK_FROM", "2026-12-06")
 # a deck (and its subdecks) to leave out entirely; empty = none
 EXCLUDE = os.environ.get("ANKI_EXCLUDE", "")
+# a fixed daily quota of cards (new + review) instead of "everything shown in Anki"; 0 = off
+QUOTA = int(os.environ.get("QUOTA") or 0)
 # only this deck (and its subdecks) counts; empty = every deck
 DECK = os.environ.get("ANKI_DECK", "3rd Term")
 
@@ -226,6 +228,12 @@ def build(col, prev, now):
         d += timedelta(days=1)
     for date, e in days.items():
         e.setdefault("done", 0); e.setdefault("new", 0); e.setdefault("review", 0); e.setdefault("answers", 0)
+        if QUOTA:
+            # quota mode: cards studied that day (new + review) against a fixed number; may go past 100%
+            e["left"] = max(0, QUOTA - e["done"])
+            e["complete"] = e["done"] >= QUOTA
+            e["rate"] = round(e["done"] / QUOTA, 4)
+            continue
         if date == today:
             # live: cards touched today vs. cards still waiting (learning cards touched today count as touched)
             start = (cutoff - 86400) * 1000
@@ -270,6 +278,7 @@ def build(col, prev, now):
         "today": today,
         "rollover": datetime.fromtimestamp(cutoff, JST).strftime("%H:%M"),
         "tracking_since": since,
+        "quota": QUOTA or None,
         "first_use": prev.get("first_use"),
         "streak": streak,
         "best_streak": best,
