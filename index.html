@@ -204,14 +204,14 @@ const hm = t => { const d = new Date(t*1000); return `${d.getHours()}:${String(d
 const pct = r => r == null ? "—" : Math.floor(r*100);
 const fmt = n => Number(n || 0).toLocaleString("ja-JP");
 let DATA = null, TASKS = [], SEL = null;
-let MODE = location.hash === "#teacher" ? "teacher" : "student";
-const T = () => MODE === "teacher";
+let MODE = location.hash === "#eito" ? "eito" : "student";
+const T = () => MODE === "eito";
 
 async function load(){
   const q = "?t=" + Date.now();
   const mode = MODE;
   let data = null, tasks = [];
-  try { const r = await fetch((T() ? "data-teacher.json" : "data.json") + q, {cache:"no-store"}); if (r.ok) data = await r.json(); } catch(e) {}
+  try { const r = await fetch((T() ? "data-eito.json" : "data.json") + q, {cache:"no-store"}); if (r.ok) data = await r.json(); } catch(e) {}
   if (!T()) try { const r = await fetch("tasks.json" + q, {cache:"no-store"}); if (r.ok) tasks = (await r.json()).tasks || []; } catch(e) {}
   if (mode !== MODE) return;  // switched while loading
   DATA = data; TASKS = tasks;
@@ -241,8 +241,8 @@ function ring(rate){
 
 function render(){
   const app = $("#app");
-  $("#mode").textContent = T() ? "Teacher" : "";
-  if (!DATA){ app.innerHTML = `<p class="wait">${T() ? "先生のAnkiの数字はまだありません。" : "最初の集計を待っています。15分ほどで表示されます。"}</p>${switcher()}`; return; }
+  $("#mode").textContent = T() ? "小野瑛人" : "";
+  if (!DATA){ app.innerHTML = `<p class="wait">${T() ? "まだ数字がありません。15分ほどで表示されます。" : "最初の集計を待っています。15分ほどで表示されます。"}</p>${switcher()}`; return; }
   const days = DATA.days || [];
   const byDate = Object.fromEntries(days.map(e => [e.date, e]));
   const t = byDate[DATA.today] || {done:0,left:0,rate:0};
@@ -390,13 +390,13 @@ function render(){
 }
 
 function switcher(){
-  return `<div class="switch"><button id="sw" type="button"><span class="lbl">${T() ? "Student" : "Teacher"}</span>
-    <span>${T() ? "生徒のAnkiに戻る" : "先生のAnkiを見る"}</span><i aria-hidden="true">→</i></button></div>`;
+  return `<div class="switch"><button id="sw" type="button"><span class="lbl">Switch</span>
+    <span>${T() ? "宮屋敷大晴" : "小野瑛人"}</span><i aria-hidden="true">→</i></button></div>`;
 }
 document.addEventListener("click", ev => {
   if (!ev.target.closest("#sw")) return;
-  MODE = T() ? "student" : "teacher";
-  history.replaceState(null, "", T() ? "#teacher" : location.pathname);
+  MODE = T() ? "student" : "eito";
+  history.replaceState(null, "", T() ? "#eito" : location.pathname);
   DATA = null; SEL = null; window.scrollTo({top:0});
   $("#app").innerHTML = `<p class="wait">読み込んでいます</p>`;
   load();

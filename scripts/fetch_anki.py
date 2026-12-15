@@ -11,7 +11,10 @@ from anki.sync_pb2 import SyncAuth
 
 JST = timezone(timedelta(hours=9))
 OUT = sys.argv[1] if len(sys.argv) > 1 else "data.json"
-TRACK_FROM = "2026-12-06"  # the first day the daily Anki homework applied
+# first recorded day: a date, or "first" for the first day Anki was ever used
+TRACK_FROM = os.environ.get("TRACK_FROM", "2026-12-06")
+# a deck (and its subdecks) to leave out entirely; empty = none
+EXCLUDE = os.environ.get("ANKI_EXCLUDE", "")
 # only this deck (and its subdecks) counts; empty = every deck
 DECK = os.environ.get("ANKI_DECK", "3rd Term")
 
@@ -41,6 +44,24 @@ def keep_only_deck(col, name):
     ids = ",".join(str(d) for d in [did] + [d for _, d in col.decks.children(did)])
     col.db.execute(f"delete from cards where did not in ({ids}) and odid not in ({ids})")
     col.db.execute("delete from revlog where cid not in (select id from cards)")
+
+
+def drop_deck(col, name):
+    """Remove one deck tree from this throwaway local copy (never synced back)."""
+    did = col.decks.id_for_name(name)
+    if not did:
+        return
+    ids = ",".join(str(d) for d in [did] + [d for _, d in col.decks.children(did)])
+    col.db.execute(f"delete from cards where did in ({ids}) or odid in ({ids})")
+    col.db.execute("delete from revlog where cid not in (select id from cards)")
+
+
+def first_use(col, cutoff):
+    first = col.db.scalar("select min(id) from revlog")
+    if not first:
+        return day_label(cutoff)
+    back = int((cutoff * 1000 - first - 1) // 86400000)
+    return day_label(cutoff, back)
 
 
 def day_label(cutoff, days_back=0):
@@ -182,9 +203,11 @@ def build(col, prev, now):
     cutoff = col.sched.day_cutoff
     today = day_label(cutoff)
     n, l, r = remaining(col)
-    hist = done_by_day(col, cutoff, 400)
+    since = prev.get("first_use") if TRACK_FROM == "first" else TRACK_FROM
+    since = since or today
+    span = (datetime.strptime(today, "%Y-%m-%d") - datetime.strptime(since, "%Y-%m-%d")).days + 2
+    hist = done_by_day(col, cutoff, span)
     days = {d["date"]: d for d in prev.get("days", [])}
-    since = TRACK_FROM
 
     for date, h in hist.items():
         e = days.setdefault(date, {"date": date})
@@ -195,7 +218,8 @@ def build(col, prev, now):
     new_quota = n + t.get("new", 0)
     for date in [d for d in days if d < since]:
         del days[date]
-    back_of = {day_label(cutoff, b): b for b in range(0, 60)}
+    back_of = {day_label(cutoff, b): b for b in range(0, span + 1)}
+    yesterday = day_label(cutoff, 1)
     d = datetime.strptime(since, "%Y-%m-%d").date()
     while d.isoformat() < today:
         days.setdefault(d.isoformat(), {"date": d.isoformat()})
@@ -210,8 +234,12 @@ def build(col, prev, now):
                 " and id not in (select cid from revlog where id >= ?)", cutoff, col.sched.today, start)
             touched, untouched = e["done"], n + r + waiting_learn
             reached = reconstruct(col, cutoff, 0, new_quota)[3] or e["left"] == 0
+        elif date < yesterday and e.get("final"):
+            continue  # older days are settled; don't recompute them every run
         else:
             touched, untouched, e["left"], reached = reconstruct(col, cutoff, back_of[date], new_quota)
+            if date < yesterday:
+                e["final"] = True
         # once 0 was reached that day, it stays done
         e["reached"] = bool(e.get("reached")) or reached
         e["complete"] = e["reached"]
@@ -242,6 +270,7 @@ def build(col, prev, now):
         "today": today,
         "rollover": datetime.fromtimestamp(cutoff, JST).strftime("%H:%M"),
         "tracking_since": since,
+        "first_use": prev.get("first_use"),
         "streak": streak,
         "best_streak": best,
         "complete_days": sum(1 for e in finished if e["complete"]),
@@ -273,8 +302,12 @@ def main():
     col = Collection(os.path.join(tmp, "collection.anki2"))
     try:
         sync_download(col, user, pw)
+        first = first_use(col, col.sched.day_cutoff)
         if DECK:
             keep_only_deck(col, DECK)
+        if EXCLUDE:
+            drop_deck(col, EXCLUDE)
+        prev["first_use"] = prev.get("first_use") or first
         data = build(col, json.loads(json.dumps(prev)), int(time.time()))
     finally:
         col.close()
