@@ -41,7 +41,7 @@ jobs:
           ANKI_DECK: ""
           ANKI_EXCLUDE: Archive
           TRACK_FROM: first
-          QUOTA: "300"
+          QUOTA: "200"
         run: |
           if [ -z "$ANKI_USER" ]; then echo "no account yet"; exit 0; fi
           python scripts/fetch_anki.py data-eito.json
