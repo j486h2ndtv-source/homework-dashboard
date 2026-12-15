@@ -40,7 +40,7 @@ jobs:
           ANKI_PASS: ${{ secrets.ANKI_PASS_EITO }}
           ANKI_DECK: ""
           ANKI_EXCLUDE: Archive
-          TRACK_FROM: first
+          TRACK_FROM: "2026-09-01"
           QUOTA: "200"
         run: |
           if [ -z "$ANKI_USER" ]; then echo "no account yet"; exit 0; fi
