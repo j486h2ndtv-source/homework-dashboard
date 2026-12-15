@@ -1,14 +1,15 @@
 {
- "updated": 1797322373,
+ "updated": 1797322841,
  "today": "2026-12-15",
  "rollover": "04:00",
  "tracking_since": "2026-08-04",
+ "quota": 300,
  "first_use": "2026-08-04",
- "streak": 0,
- "best_streak": 0,
- "complete_days": 0,
+ "streak": 6,
+ "best_streak": 7,
+ "complete_days": 48,
  "tracked_days": 133,
- "avg_rate": 0.1504,
+ "avg_rate": 0.8723,
  "cards_learned": 13877,
  "cards_new_left": 2537,
  "new_per_day": 985,
@@ -19,7 +20,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -31,7 +32,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -43,7 +44,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -55,7 +56,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -67,7 +68,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -79,7 +80,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -91,7 +92,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -103,7 +104,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -115,7 +116,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -127,7 +128,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -139,7 +140,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -151,7 +152,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -163,7 +164,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -175,7 +176,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -187,7 +188,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -199,7 +200,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -211,7 +212,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -223,7 +224,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -235,7 +236,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -247,7 +248,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -259,7 +260,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -271,7 +272,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -283,7 +284,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -295,7 +296,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -307,7 +308,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -319,7 +320,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 985,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -331,11 +332,11 @@
    "new": 1,
    "review": 0,
    "answers": 1,
-   "left": 985,
+   "left": 299,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.001
+   "rate": 0.0033
   },
   {
    "date": "2026-08-31",
@@ -343,11 +344,11 @@
    "new": 156,
    "review": 0,
    "answers": 285,
-   "left": 866,
+   "left": 144,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.1592
+   "rate": 0.52
   },
   {
    "date": "2026-09-01",
@@ -355,11 +356,11 @@
    "new": 68,
    "review": 2,
    "answers": 148,
-   "left": 976,
+   "left": 230,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0997
+   "rate": 0.2333
   },
   {
    "date": "2026-09-02",
@@ -367,11 +368,11 @@
    "new": 60,
    "review": 1,
    "answers": 189,
-   "left": 980,
+   "left": 239,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0898
+   "rate": 0.2033
   },
   {
    "date": "2026-09-03",
@@ -379,11 +380,11 @@
    "new": 234,
    "review": 29,
    "answers": 565,
-   "left": 812,
+   "left": 37,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.2577
+   "rate": 0.8767
   },
   {
    "date": "2026-09-04",
@@ -391,11 +392,11 @@
    "new": 474,
    "review": 2,
    "answers": 1123,
-   "left": 672,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.4441
+   "complete": true,
+   "rate": 1.5867
   },
   {
    "date": "2026-09-05",
@@ -403,11 +404,11 @@
    "new": 262,
    "review": 75,
    "answers": 757,
-   "left": 1001,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.2777
+   "complete": true,
+   "rate": 1.1233
   },
   {
    "date": "2026-09-06",
@@ -415,11 +416,11 @@
    "new": 222,
    "review": 245,
    "answers": 756,
-   "left": 1079,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.3093
+   "complete": true,
+   "rate": 1.5567
   },
   {
    "date": "2026-09-07",
@@ -427,11 +428,11 @@
    "new": 54,
    "review": 352,
    "answers": 595,
-   "left": 1203,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.2638
+   "complete": true,
+   "rate": 1.3533
   },
   {
    "date": "2026-09-08",
@@ -439,11 +440,11 @@
    "new": 23,
    "review": 458,
    "answers": 587,
-   "left": 1058,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.3196
+   "complete": true,
+   "rate": 1.6033
   },
   {
    "date": "2026-09-09",
@@ -451,11 +452,11 @@
    "new": 18,
    "review": 354,
    "answers": 434,
-   "left": 993,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.288
+   "complete": true,
+   "rate": 1.24
   },
   {
    "date": "2026-09-10",
@@ -463,11 +464,11 @@
    "new": 296,
    "review": 81,
    "answers": 830,
-   "left": 824,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.3274
+   "complete": true,
+   "rate": 1.2567
   },
   {
    "date": "2026-09-11",
@@ -475,11 +476,11 @@
    "new": 7,
    "review": 86,
    "answers": 141,
-   "left": 1101,
+   "left": 207,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0578
+   "rate": 0.31
   },
   {
    "date": "2026-09-12",
@@ -487,11 +488,11 @@
    "new": 27,
    "review": 210,
    "answers": 314,
-   "left": 972,
+   "left": 63,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.1588
+   "rate": 0.79
   },
   {
    "date": "2026-09-13",
@@ -499,11 +500,11 @@
    "new": 128,
    "review": 150,
    "answers": 396,
-   "left": 884,
+   "left": 22,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.1937
+   "rate": 0.9267
   },
   {
    "date": "2026-09-14",
@@ -511,11 +512,11 @@
    "new": 371,
    "review": 145,
    "answers": 1071,
-   "left": 694,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.4403
+   "complete": true,
+   "rate": 1.72
   },
   {
    "date": "2026-09-15",
@@ -523,11 +524,11 @@
    "new": 21,
    "review": 242,
    "answers": 462,
-   "left": 1046,
+   "left": 37,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.2081
+   "rate": 0.8767
   },
   {
    "date": "2026-09-16",
@@ -535,11 +536,11 @@
    "new": 89,
    "review": 286,
    "answers": 474,
-   "left": 946,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.268
+   "complete": true,
+   "rate": 1.25
   },
   {
    "date": "2026-09-17",
@@ -547,11 +548,11 @@
    "new": 183,
    "review": 219,
    "answers": 755,
-   "left": 865,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.3292
+   "complete": true,
+   "rate": 1.34
   },
   {
    "date": "2026-09-18",
@@ -559,11 +560,11 @@
    "new": 8,
    "review": 229,
    "answers": 352,
-   "left": 1069,
+   "left": 63,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.2032
+   "rate": 0.79
   },
   {
    "date": "2026-09-19",
@@ -571,11 +572,11 @@
    "new": 7,
    "review": 339,
    "answers": 407,
-   "left": 978,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.2323
+   "complete": true,
+   "rate": 1.1533
   },
   {
    "date": "2026-09-20",
@@ -583,11 +584,11 @@
    "new": 492,
    "review": 133,
    "answers": 1055,
-   "left": 652,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.4942
+   "complete": true,
+   "rate": 2.0833
   },
   {
    "date": "2026-09-21",
@@ -595,11 +596,11 @@
    "new": 746,
    "review": 331,
    "answers": 1349,
-   "left": 367,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.7643
+   "complete": true,
+   "rate": 3.59
   },
   {
    "date": "2026-09-22",
@@ -607,11 +608,11 @@
    "new": 350,
    "review": 120,
    "answers": 582,
-   "left": 898,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.3493
+   "complete": true,
+   "rate": 1.5667
   },
   {
    "date": "2026-09-23",
@@ -619,11 +620,11 @@
    "new": 154,
    "review": 61,
    "answers": 277,
-   "left": 1229,
+   "left": 85,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.1615
+   "rate": 0.7167
   },
   {
    "date": "2026-09-24",
@@ -631,11 +632,11 @@
    "new": 87,
    "review": 246,
    "answers": 388,
-   "left": 1263,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.2099
+   "complete": true,
+   "rate": 1.11
   },
   {
    "date": "2026-09-25",
@@ -643,11 +644,11 @@
    "new": 305,
    "review": 521,
    "answers": 1026,
-   "left": 764,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.5053
+   "complete": true,
+   "rate": 2.7533
   },
   {
    "date": "2026-09-26",
@@ -655,11 +656,11 @@
    "new": 86,
    "review": 151,
    "answers": 293,
-   "left": 1057,
+   "left": 63,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.1621
+   "rate": 0.79
   },
   {
    "date": "2026-09-27",
@@ -667,11 +668,11 @@
    "new": 762,
    "review": 246,
    "answers": 1802,
-   "left": 349,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.7545
+   "complete": true,
+   "rate": 3.36
   },
   {
    "date": "2026-09-28",
@@ -679,11 +680,11 @@
    "new": 819,
    "review": 406,
    "answers": 1538,
-   "left": 304,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.8376
+   "complete": true,
+   "rate": 4.0833
   },
   {
    "date": "2026-09-29",
@@ -691,11 +692,11 @@
    "new": 169,
    "review": 229,
    "answers": 553,
-   "left": 932,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.3107
+   "complete": true,
+   "rate": 1.3267
   },
   {
    "date": "2026-09-30",
@@ -703,11 +704,11 @@
    "new": 103,
    "review": 253,
    "answers": 467,
-   "left": 1046,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.2688
+   "complete": true,
+   "rate": 1.1867
   },
   {
    "date": "2026-10-01",
@@ -715,11 +716,11 @@
    "new": 223,
    "review": 327,
    "answers": 827,
-   "left": 781,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.4386
+   "complete": true,
+   "rate": 1.8333
   },
   {
    "date": "2026-10-02",
@@ -727,11 +728,11 @@
    "new": 82,
    "review": 203,
    "answers": 334,
-   "left": 987,
+   "left": 15,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.2213
+   "rate": 0.95
   },
   {
    "date": "2026-10-03",
@@ -739,11 +740,11 @@
    "new": 625,
    "review": 249,
    "answers": 1654,
-   "left": 491,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.6646
+   "complete": true,
+   "rate": 2.9133
   },
   {
    "date": "2026-10-04",
@@ -751,11 +752,11 @@
    "new": 1074,
    "review": 457,
    "answers": 2354,
-   "left": 43,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.9802
+   "complete": true,
+   "rate": 5.1033
   },
   {
    "date": "2026-10-05",
@@ -763,11 +764,11 @@
    "new": 536,
    "review": 508,
    "answers": 1475,
-   "left": 484,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.6989
+   "complete": true,
+   "rate": 3.48
   },
   {
    "date": "2026-10-06",
@@ -775,11 +776,11 @@
    "new": 249,
    "review": 248,
    "answers": 822,
-   "left": 943,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.363
+   "complete": true,
+   "rate": 1.6567
   },
   {
    "date": "2026-10-07",
@@ -787,11 +788,11 @@
    "new": 0,
    "review": 210,
    "answers": 250,
-   "left": 1375,
+   "left": 90,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.1412
+   "rate": 0.7
   },
   {
    "date": "2026-10-08",
@@ -799,11 +800,11 @@
    "new": 84,
    "review": 195,
    "answers": 378,
-   "left": 1488,
+   "left": 21,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.1682
+   "rate": 0.93
   },
   {
    "date": "2026-10-09",
@@ -811,11 +812,11 @@
    "new": 54,
    "review": 192,
    "answers": 369,
-   "left": 1639,
+   "left": 54,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.1607
+   "rate": 0.82
   },
   {
    "date": "2026-10-10",
@@ -823,11 +824,11 @@
    "new": 14,
    "review": 127,
    "answers": 216,
-   "left": 1783,
+   "left": 159,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.1013
+   "rate": 0.47
   },
   {
    "date": "2026-10-11",
@@ -835,11 +836,11 @@
    "new": 25,
    "review": 111,
    "answers": 204,
-   "left": 1919,
+   "left": 164,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0748
+   "rate": 0.4533
   },
   {
    "date": "2026-10-12",
@@ -847,11 +848,11 @@
    "new": 0,
    "review": 35,
    "answers": 70,
-   "left": 2108,
+   "left": 265,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0286
+   "rate": 0.1167
   },
   {
    "date": "2026-10-13",
@@ -859,11 +860,11 @@
    "new": 57,
    "review": 250,
    "answers": 410,
-   "left": 1995,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.1377
+   "complete": true,
+   "rate": 1.0233
   },
   {
    "date": "2026-10-14",
@@ -871,11 +872,11 @@
    "new": 86,
    "review": 311,
    "answers": 570,
-   "left": 1869,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.1869
+   "complete": true,
+   "rate": 1.3233
   },
   {
    "date": "2026-10-15",
@@ -883,11 +884,11 @@
    "new": 0,
    "review": 12,
    "answers": 12,
-   "left": 2204,
+   "left": 288,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0054
+   "rate": 0.04
   },
   {
    "date": "2026-10-16",
@@ -895,11 +896,11 @@
    "new": 0,
    "review": 8,
    "answers": 11,
-   "left": 2378,
+   "left": 292,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0046
+   "rate": 0.0267
   },
   {
    "date": "2026-10-17",
@@ -907,11 +908,11 @@
    "new": 0,
    "review": 157,
    "answers": 177,
-   "left": 2407,
+   "left": 143,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0625
+   "rate": 0.5233
   },
   {
    "date": "2026-10-18",
@@ -919,11 +920,11 @@
    "new": 4,
    "review": 221,
    "answers": 314,
-   "left": 2329,
+   "left": 75,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.1023
+   "rate": 0.75
   },
   {
    "date": "2026-10-19",
@@ -931,7 +932,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 2540,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -943,11 +944,11 @@
    "new": 0,
    "review": 335,
    "answers": 404,
-   "left": 2401,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.1238
+   "complete": true,
+   "rate": 1.1167
   },
   {
    "date": "2026-10-21",
@@ -955,11 +956,11 @@
    "new": 0,
    "review": 60,
    "answers": 66,
-   "left": 2541,
+   "left": 240,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0208
+   "rate": 0.2
   },
   {
    "date": "2026-10-22",
@@ -967,11 +968,11 @@
    "new": 0,
    "review": 90,
    "answers": 118,
-   "left": 2596,
+   "left": 210,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0368
+   "rate": 0.3
   },
   {
    "date": "2026-10-23",
@@ -979,11 +980,11 @@
    "new": 0,
    "review": 66,
    "answers": 67,
-   "left": 2701,
+   "left": 234,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0214
+   "rate": 0.22
   },
   {
    "date": "2026-10-24",
@@ -991,11 +992,11 @@
    "new": 0,
    "review": 79,
    "answers": 99,
-   "left": 2774,
+   "left": 221,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0294
+   "rate": 0.2633
   },
   {
    "date": "2026-10-25",
@@ -1003,7 +1004,7 @@
    "new": 0,
    "review": 0,
    "answers": 0,
-   "left": 2940,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
@@ -1015,11 +1016,11 @@
    "new": 0,
    "review": 218,
    "answers": 283,
-   "left": 2889,
+   "left": 82,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.071
+   "rate": 0.7267
   },
   {
    "date": "2026-10-27",
@@ -1027,11 +1028,11 @@
    "new": 0,
    "review": 83,
    "answers": 116,
-   "left": 2950,
+   "left": 217,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0302
+   "rate": 0.2767
   },
   {
    "date": "2026-10-28",
@@ -1039,11 +1040,11 @@
    "new": 0,
    "review": 31,
    "answers": 36,
-   "left": 3084,
+   "left": 269,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.01
+   "rate": 0.1033
   },
   {
    "date": "2026-10-29",
@@ -1051,11 +1052,11 @@
    "new": 0,
    "review": 163,
    "answers": 194,
-   "left": 3075,
+   "left": 137,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0506
+   "rate": 0.5433
   },
   {
    "date": "2026-10-30",
@@ -1063,11 +1064,11 @@
    "new": 14,
    "review": 59,
    "answers": 83,
-   "left": 3174,
+   "left": 227,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0235
+   "rate": 0.2433
   },
   {
    "date": "2026-10-31",
@@ -1075,11 +1076,11 @@
    "new": 151,
    "review": 262,
    "answers": 592,
-   "left": 2931,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.1326
+   "complete": true,
+   "rate": 1.3767
   },
   {
    "date": "2026-11-01",
@@ -1087,11 +1088,11 @@
    "new": 0,
    "review": 244,
    "answers": 380,
-   "left": 2980,
+   "left": 56,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0888
+   "rate": 0.8133
   },
   {
    "date": "2026-11-02",
@@ -1099,11 +1100,11 @@
    "new": 5,
    "review": 495,
    "answers": 594,
-   "left": 2716,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.158
+   "complete": true,
+   "rate": 1.6667
   },
   {
    "date": "2026-11-03",
@@ -1111,11 +1112,11 @@
    "new": 0,
    "review": 457,
    "answers": 558,
-   "left": 2487,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.1465
+   "complete": true,
+   "rate": 1.5233
   },
   {
    "date": "2026-11-04",
@@ -1123,11 +1124,11 @@
    "new": 0,
    "review": 360,
    "answers": 412,
-   "left": 2318,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.1367
+   "complete": true,
+   "rate": 1.2
   },
   {
    "date": "2026-11-05",
@@ -1135,11 +1136,11 @@
    "new": 0,
    "review": 130,
    "answers": 146,
-   "left": 2367,
+   "left": 170,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0525
+   "rate": 0.4333
   },
   {
    "date": "2026-11-06",
@@ -1147,11 +1148,11 @@
    "new": 0,
    "review": 226,
    "answers": 247,
-   "left": 2344,
+   "left": 74,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0885
+   "rate": 0.7533
   },
   {
    "date": "2026-11-07",
@@ -1159,11 +1160,11 @@
    "new": 0,
    "review": 215,
    "answers": 233,
-   "left": 2307,
+   "left": 85,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0875
+   "rate": 0.7167
   },
   {
    "date": "2026-11-08",
@@ -1171,11 +1172,11 @@
    "new": 0,
    "review": 19,
    "answers": 30,
-   "left": 2496,
+   "left": 281,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0099
+   "rate": 0.0633
   },
   {
    "date": "2026-11-09",
@@ -1183,11 +1184,11 @@
    "new": 8,
    "review": 319,
    "answers": 358,
-   "left": 2332,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.1237
+   "complete": true,
+   "rate": 1.09
   },
   {
    "date": "2026-11-10",
@@ -1195,11 +1196,11 @@
    "new": 0,
    "review": 127,
    "answers": 139,
-   "left": 2393,
+   "left": 173,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0489
+   "rate": 0.4233
   },
   {
    "date": "2026-11-11",
@@ -1207,11 +1208,11 @@
    "new": 141,
    "review": 69,
    "answers": 339,
-   "left": 2389,
+   "left": 90,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0832
+   "rate": 0.7
   },
   {
    "date": "2026-11-12",
@@ -1219,11 +1220,11 @@
    "new": 99,
    "review": 5,
    "answers": 239,
-   "left": 2631,
+   "left": 196,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0526
+   "rate": 0.3467
   },
   {
    "date": "2026-11-13",
@@ -1231,11 +1232,11 @@
    "new": 0,
    "review": 14,
    "answers": 21,
-   "left": 2887,
+   "left": 286,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0069
+   "rate": 0.0467
   },
   {
    "date": "2026-11-14",
@@ -1243,11 +1244,11 @@
    "new": 0,
    "review": 131,
    "answers": 182,
-   "left": 2899,
+   "left": 169,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0596
+   "rate": 0.4367
   },
   {
    "date": "2026-11-15",
@@ -1255,11 +1256,11 @@
    "new": 244,
    "review": 49,
    "answers": 600,
-   "left": 2739,
+   "left": 7,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.1069
+   "rate": 0.9767
   },
   {
    "date": "2026-11-16",
@@ -1267,11 +1268,11 @@
    "new": 341,
    "review": 37,
    "answers": 812,
-   "left": 2837,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.1281
+   "complete": true,
+   "rate": 1.26
   },
   {
    "date": "2026-11-17",
@@ -1279,11 +1280,11 @@
    "new": 16,
    "review": 266,
    "answers": 439,
-   "left": 3103,
+   "left": 18,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0969
+   "rate": 0.94
   },
   {
    "date": "2026-11-18",
@@ -1291,11 +1292,11 @@
    "new": 7,
    "review": 102,
    "answers": 127,
-   "left": 3176,
+   "left": 191,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0388
+   "rate": 0.3633
   },
   {
    "date": "2026-11-19",
@@ -1303,11 +1304,11 @@
    "new": 1,
    "review": 388,
    "answers": 449,
-   "left": 2940,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.1213
+   "complete": true,
+   "rate": 1.2967
   },
   {
    "date": "2026-11-20",
@@ -1315,11 +1316,11 @@
    "new": 0,
    "review": 219,
    "answers": 310,
-   "left": 2875,
+   "left": 81,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0824
+   "rate": 0.73
   },
   {
    "date": "2026-11-21",
@@ -1327,11 +1328,11 @@
    "new": 0,
    "review": 144,
    "answers": 199,
-   "left": 2898,
+   "left": 156,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0544
+   "rate": 0.48
   },
   {
    "date": "2026-11-22",
@@ -1339,11 +1340,11 @@
    "new": 0,
    "review": 171,
    "answers": 197,
-   "left": 2887,
+   "left": 129,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0605
+   "rate": 0.57
   },
   {
    "date": "2026-11-23",
@@ -1351,11 +1352,11 @@
    "new": 0,
    "review": 200,
    "answers": 221,
-   "left": 2835,
+   "left": 100,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0704
+   "rate": 0.6667
   },
   {
    "date": "2026-11-24",
@@ -1363,11 +1364,11 @@
    "new": 3,
    "review": 325,
    "answers": 365,
-   "left": 2648,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.1168
+   "complete": true,
+   "rate": 1.0933
   },
   {
    "date": "2026-11-25",
@@ -1375,11 +1376,11 @@
    "new": 82,
    "review": 273,
    "answers": 438,
-   "left": 2521,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.1311
+   "complete": true,
+   "rate": 1.1833
   },
   {
    "date": "2026-11-26",
@@ -1387,11 +1388,11 @@
    "new": 110,
    "review": 64,
    "answers": 335,
-   "left": 2639,
+   "left": 126,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0745
+   "rate": 0.58
   },
   {
    "date": "2026-11-27",
@@ -1399,11 +1400,11 @@
    "new": 90,
    "review": 595,
    "answers": 784,
-   "left": 2387,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.2297
+   "complete": true,
+   "rate": 2.2833
   },
   {
    "date": "2026-11-28",
@@ -1411,11 +1412,11 @@
    "new": 0,
    "review": 142,
    "answers": 199,
-   "left": 2533,
+   "left": 158,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0524
+   "rate": 0.4733
   },
   {
    "date": "2026-11-29",
@@ -1423,11 +1424,11 @@
    "new": 2,
    "review": 94,
    "answers": 167,
-   "left": 2617,
+   "left": 204,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0492
+   "rate": 0.32
   },
   {
    "date": "2026-11-30",
@@ -1435,11 +1436,11 @@
    "new": 1,
    "review": 310,
    "answers": 396,
-   "left": 2476,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.1333
+   "complete": true,
+   "rate": 1.0367
   },
   {
    "date": "2026-12-01",
@@ -1447,11 +1448,11 @@
    "new": 0,
    "review": 28,
    "answers": 51,
-   "left": 2637,
+   "left": 272,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.019
+   "rate": 0.0933
   },
   {
    "date": "2026-12-02",
@@ -1459,11 +1460,11 @@
    "new": 1,
    "review": 423,
    "answers": 469,
-   "left": 2417,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.1606
+   "complete": true,
+   "rate": 1.4133
   },
   {
    "date": "2026-12-03",
@@ -1471,11 +1472,11 @@
    "new": 0,
    "review": 0,
    "answers": 8,
-   "left": 2602,
+   "left": 300,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0031
+   "rate": 0.0
   },
   {
    "date": "2026-12-04",
@@ -1483,11 +1484,11 @@
    "new": 2,
    "review": 385,
    "answers": 416,
-   "left": 2419,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.1422
+   "complete": true,
+   "rate": 1.29
   },
   {
    "date": "2026-12-05",
@@ -1495,11 +1496,11 @@
    "new": 0,
    "review": 4,
    "answers": 10,
-   "left": 2594,
+   "left": 296,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.0038
+   "rate": 0.0133
   },
   {
    "date": "2026-12-06",
@@ -1507,11 +1508,11 @@
    "new": 193,
    "review": 360,
    "answers": 772,
-   "left": 2267,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.2088
+   "complete": true,
+   "rate": 1.8433
   },
   {
    "date": "2026-12-07",
@@ -1519,11 +1520,11 @@
    "new": 20,
    "review": 210,
    "answers": 331,
-   "left": 2411,
+   "left": 70,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.1141
+   "rate": 0.7667
   },
   {
    "date": "2026-12-08",
@@ -1531,11 +1532,11 @@
    "new": 93,
    "review": 239,
    "answers": 408,
-   "left": 2351,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.1388
+   "complete": true,
+   "rate": 1.1067
   },
   {
    "date": "2026-12-09",
@@ -1543,11 +1544,11 @@
    "new": 24,
    "review": 173,
    "answers": 303,
-   "left": 2438,
+   "left": 103,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.095
+   "rate": 0.6567
   },
   {
    "date": "2026-12-10",
@@ -1555,11 +1556,11 @@
    "new": 643,
    "review": 256,
    "answers": 1198,
-   "left": 1881,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.3498
+   "complete": true,
+   "rate": 2.9967
   },
   {
    "date": "2026-12-11",
@@ -1567,11 +1568,11 @@
    "new": 306,
    "review": 247,
    "answers": 924,
-   "left": 2153,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.2727
+   "complete": true,
+   "rate": 1.8433
   },
   {
    "date": "2026-12-12",
@@ -1579,11 +1580,11 @@
    "new": 490,
    "review": 212,
    "answers": 1100,
-   "left": 1972,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.3226
+   "complete": true,
+   "rate": 2.34
   },
   {
    "date": "2026-12-13",
@@ -1591,11 +1592,11 @@
    "new": 55,
    "review": 375,
    "answers": 658,
-   "left": 2463,
+   "left": 0,
    "final": true,
    "reached": false,
-   "complete": false,
-   "rate": 0.1882
+   "complete": true,
+   "rate": 1.4333
   },
   {
    "date": "2026-12-14",
@@ -1603,10 +1604,10 @@
    "new": 840,
    "review": 356,
    "answers": 1959,
-   "left": 1695,
+   "left": 0,
    "reached": false,
-   "complete": false,
-   "rate": 0.4594
+   "complete": true,
+   "rate": 3.9867
   },
   {
    "date": "2026-12-15",
@@ -1614,14 +1615,14 @@
    "new": 0,
    "review": 438,
    "answers": 612,
-   "left": 2520,
+   "left": 0,
    "left_new": 985,
    "left_learn": 35,
    "left_review": 1500,
-   "snap": 1797322373,
+   "snap": 1797322841,
    "reached": false,
-   "complete": false,
-   "rate": 0.1491
+   "complete": true,
+   "rate": 1.46
   }
  ]
 }
