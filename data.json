@@ -1,5 +1,5 @@
 {
- "updated": 1797583745,
+ "updated": 1797608213,
  "today": "2026-12-18",
  "rollover": "04:00",
  "tracking_since": "2026-12-06",
@@ -11,7 +11,7 @@
  "tracked_days": 12,
  "avg_rate": 0.2698,
  "cards_learned": 133,
- "cards_new_left": 311,
+ "cards_new_left": 480,
  "new_per_day": 50,
  "days": [
   {
@@ -203,7 +203,7 @@
    "left_new": 50,
    "left_learn": 0,
    "left_review": 70,
-   "snap": 1797583745,
+   "snap": 1797608213,
    "done": 0,
    "new": 0,
    "review": 0,
