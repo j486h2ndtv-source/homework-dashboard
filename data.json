@@ -1,6 +1,6 @@
 {
- "updated": 1797608213,
- "today": "2026-12-18",
+ "updated": 1797637353,
+ "today": "2026-12-19",
  "rollover": "04:00",
  "tracking_since": "2026-12-06",
  "quota": null,
@@ -8,11 +8,11 @@
  "streak": 0,
  "best_streak": 1,
  "complete_days": 2,
- "tracked_days": 12,
- "avg_rate": 0.2698,
- "cards_learned": 133,
- "cards_new_left": 480,
- "new_per_day": 50,
+ "tracked_days": 13,
+ "avg_rate": 0.2498,
+ "cards_learned": 134,
+ "cards_new_left": 479,
+ "new_per_day": 40,
  "days": [
   {
    "date": "2026-12-06",
@@ -184,7 +184,7 @@
   },
   {
    "date": "2026-12-17",
-   "left": 99,
+   "left": 89,
    "left_new": 50,
    "left_learn": 0,
    "left_review": 49,
@@ -195,15 +195,31 @@
    "answers": 0,
    "reached": false,
    "complete": false,
-   "rate": 0.0
+   "rate": 0.0,
+   "final": true
   },
   {
    "date": "2026-12-18",
-   "left": 120,
+   "left": 110,
    "left_new": 50,
    "left_learn": 0,
    "left_review": 70,
    "snap": 1797608213,
+   "done": 1,
+   "new": 1,
+   "review": 0,
+   "answers": 1,
+   "reached": false,
+   "complete": false,
+   "rate": 0.0091
+  },
+  {
+   "date": "2026-12-19",
+   "left": 127,
+   "left_new": 40,
+   "left_learn": 1,
+   "left_review": 86,
+   "snap": 1797637353,
    "done": 0,
    "new": 0,
    "review": 0,
