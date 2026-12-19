@@ -161,6 +161,16 @@ h2{font:400 22px/1.3 var(--mincho);margin:6px 0 0}
 .st i{width:7px;height:7px;border-radius:50%;border:1px solid var(--ink3)}
 .st.done i{background:var(--cyan);border-color:var(--cyan);box-shadow:var(--glow)}
 .st.part i{background:linear-gradient(90deg,var(--ink3) 50%,transparent 50%)}
+/* available times */
+.slots{list-style:none;margin:0;padding:0}
+.slots li{display:grid;grid-template-columns:112px 128px minmax(0,1fr);gap:4px 20px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--rule)}
+.slots .sd{font:400 19px/1.2 var(--serif);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.slots .sd small{font:400 12px var(--mincho);color:var(--ink2);margin-left:2px}
+.slots .tm{font:400 17px/1.2 var(--serif);font-variant-numeric:lining-nums tabular-nums;color:var(--ink);white-space:nowrap}
+.slots .tm.ad{font:400 14px var(--mincho);color:var(--ink2)}
+.slots .pl{display:inline-flex;align-items:center;gap:10px;font-size:16px;line-height:1.4}
+.slots .nt{grid-column:2/-1;margin:0;font:400 12.5px/1.65 var(--sans);color:var(--ink3);white-space:pre-line}
+.slots li.now .sd::after{content:"今日";display:inline-block;margin-left:10px;padding:0 0 1px;font:500 10px/1.4 var(--sans);letter-spacing:.12em;color:var(--label);border-bottom:1px solid var(--cyan);vertical-align:3px}
 .empty{padding:18px 0;color:var(--ink3);font-size:14px;border-bottom:1px solid var(--rule)}
 
 .switch{padding:0 0 64px}
@@ -182,6 +192,9 @@ footer{padding:48px 0 32px;font:400 11px/1.8 var(--sans);color:var(--ink3)}
   .blk{border-left:0;padding:22px 0;border-top:1px solid var(--rule)}
   .blk:first-child{border-top:0}
   .tasks li{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+  .slots li{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
+  .slots .pl{grid-column:1/-1;order:3}
+  .slots .nt{grid-column:1/-1;order:4}
   .tasks .subj{grid-column:1/-1}
   .day{padding:5px}
   .day .bar{left:5px;right:5px;bottom:6px}
@@ -207,18 +220,19 @@ const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-$
 const hm = t => { const d = new Date(t*1000); return `${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`; };
 const pct = r => r == null ? "—" : Math.floor(r*100);
 const fmt = n => Number(n || 0).toLocaleString("ja-JP");
-let DATA = null, TASKS = [], SEL = null;
+let DATA = null, TASKS = [], SLOTS = [], SEL = null;
 let MODE = location.hash === "#eito" ? "eito" : "student";
 const T = () => MODE === "eito";
 
 async function load(){
   const q = "?t=" + Date.now();
   const mode = MODE;
-  let data = null, tasks = [];
+  let data = null, tasks = [], slots = [];
   try { const r = await fetch((T() ? "data-eito.json" : "data.json") + q, {cache:"no-store"}); if (r.ok) data = await r.json(); } catch(e) {}
   if (!T()) try { const r = await fetch("tasks.json" + q, {cache:"no-store"}); if (r.ok) tasks = (await r.json()).tasks || []; } catch(e) {}
+  if (!T()) try { const r = await fetch("availability.json" + q, {cache:"no-store"}); if (r.ok) slots = (await r.json()).slots || []; } catch(e) {}
   if (mode !== MODE) return;  // switched while loading
-  DATA = data; TASKS = tasks;
+  DATA = data; TASKS = tasks; SLOTS = slots;
   render();
 }
 
@@ -386,6 +400,17 @@ function render(){
         <span class="st ${cls}"><i></i>${esc(x.status || "未着手")}</span></li>`; }).join("")}</ul>`
     : `<p class="empty">今はAnki以外の宿題はありません。</p>`;
 
+  // times the tutor can teach (from the "授業OK" calendar); hide what has already ended
+  const nowT = new Date();
+  const ends = x => { const d = pd(x.date); if (x.allDay) d.setDate(d.getDate()+1); else { const [h,m] = x.end.split(":").map(Number); d.setHours(h, m); } return d; };
+  const open = SLOTS.filter(x => ends(x) > nowT);
+  const av = open.length ? `<ul class="slots">${open.map(x => {
+      const d = pd(x.date);
+      return `<li class="${x.date === iso(nowT) ? "now" : ""}"><span class="sd">${d.getMonth()+1}/${d.getDate()}<small>(${W[d.getDay()]})</small></span>
+        ${x.allDay ? `<span class="tm ad">終日</span>` : `<span class="tm">${esc(x.start)}~${esc(x.end)}</span>`}
+        <span class="pl"><i class="dot"></i>${esc(x.place || "場所未定")}</span>${x.note ? `<p class="nt">${esc(x.note)}</p>` : ""}</li>`; }).join("")}</ul>`
+    : `<p class="empty">今は登録されている日時はありません。</p>`;
+
   app.innerHTML = hero + `
   <section>
     <div class="sh"><div><span class="lbl">Daily</span><h2>毎日の枚数</h2></div>
@@ -398,6 +423,10 @@ function render(){
     <div class="detail" id="detail" aria-live="polite"></div>
     ${cal}
   </section>
+  ${T() ? "" : `<section>
+    <div class="sh"><div><span class="lbl">Availability</span><h2>授業可能日時</h2></div></div>
+    ${av}
+  </section>`}
   ${T() ? "" : `<section>
     <div class="sh"><div><span class="lbl">Other homework</span><h2>Anki以外の宿題</h2></div></div>
     ${tl}

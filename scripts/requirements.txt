@@ -1,1 +1,3 @@
 anki==26.09.5
+icalendar==7.3.3
+recurring-ical-events==3.10.3
