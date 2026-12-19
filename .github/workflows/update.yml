@@ -45,9 +45,15 @@ jobs:
         run: |
           if [ -z "$ANKI_USER" ]; then echo "no account yet"; exit 0; fi
           python scripts/fetch_anki.py data-eito.json
+      - name: Tutor's available times from the "授業OK" Google Calendar
+        continue-on-error: true
+        env:
+          GCAL_ICS: ${{ secrets.GCAL_ICS }}
+        run: python scripts/fetch_availability.py availability.json
       - name: Commit if changed
         run: |
           git add data.json
+          if [ -f availability.json ]; then git add availability.json; fi
           if [ -f data-eito.json ]; then git add data-eito.json; fi
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git config user.name "anki-bot"
