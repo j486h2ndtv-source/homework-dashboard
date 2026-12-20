@@ -1,18 +1,18 @@
 {
- "updated": 1797765082,
+ "updated": 1797782997,
  "today": "2026-12-20",
  "rollover": "04:00",
  "tracking_since": "2026-09-01",
  "quota": 200,
  "first_use": "2026-08-04",
- "streak": 0,
+ "streak": 3,
  "best_streak": 28,
- "complete_days": 73,
+ "complete_days": 74,
  "tracked_days": 110,
- "avg_rate": 1.6331,
- "cards_learned": 13975,
- "cards_new_left": 2439,
- "new_per_day": 887,
+ "avg_rate": 1.6778,
+ "cards_learned": 14476,
+ "cards_new_left": 2441,
+ "new_per_day": 1393,
  "days": [
   {
    "date": "2026-09-01",
@@ -724,22 +724,22 @@
   },
   {
    "date": "2026-10-30",
-   "done": 73,
-   "new": 14,
+   "done": 72,
+   "new": 13,
    "review": 59,
-   "answers": 83,
-   "left": 127,
+   "answers": 82,
+   "left": 128,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.365
+   "rate": 0.36
   },
   {
    "date": "2026-10-31",
    "done": 413,
    "new": 151,
    "review": 262,
-   "answers": 592,
+   "answers": 591,
    "left": 0,
    "final": true,
    "reached": false,
@@ -892,15 +892,15 @@
   },
   {
    "date": "2026-11-13",
-   "done": 14,
+   "done": 13,
    "new": 0,
-   "review": 14,
-   "answers": 21,
-   "left": 186,
+   "review": 13,
+   "answers": 20,
+   "left": 187,
    "final": true,
    "reached": false,
    "complete": false,
-   "rate": 0.07
+   "rate": 0.065
   },
   {
    "date": "2026-11-14",
@@ -940,15 +940,15 @@
   },
   {
    "date": "2026-11-17",
-   "done": 282,
-   "new": 16,
+   "done": 281,
+   "new": 15,
    "review": 266,
-   "answers": 439,
+   "answers": 438,
    "left": 0,
    "final": true,
    "reached": false,
    "complete": true,
-   "rate": 1.41
+   "rate": 1.405
   },
   {
    "date": "2026-11-18",
@@ -964,15 +964,15 @@
   },
   {
    "date": "2026-11-19",
-   "done": 389,
-   "new": 1,
+   "done": 388,
+   "new": 0,
    "review": 388,
-   "answers": 449,
+   "answers": 447,
    "left": 0,
    "final": true,
    "reached": false,
    "complete": true,
-   "rate": 1.945
+   "rate": 1.94
   },
   {
    "date": "2026-11-20",
@@ -1027,7 +1027,7 @@
    "done": 328,
    "new": 3,
    "review": 325,
-   "answers": 365,
+   "answers": 364,
    "left": 0,
    "final": true,
    "reached": false,
@@ -1060,15 +1060,15 @@
   },
   {
    "date": "2026-11-27",
-   "done": 685,
+   "done": 684,
    "new": 90,
-   "review": 595,
-   "answers": 784,
+   "review": 594,
+   "answers": 783,
    "left": 0,
    "final": true,
    "reached": false,
    "complete": true,
-   "rate": 3.425
+   "rate": 3.42
   },
   {
    "date": "2026-11-28",
@@ -1192,15 +1192,15 @@
   },
   {
    "date": "2026-12-08",
-   "done": 332,
+   "done": 331,
    "new": 93,
-   "review": 239,
-   "answers": 408,
+   "review": 238,
+   "answers": 407,
    "left": 0,
    "final": true,
    "reached": false,
    "complete": true,
-   "rate": 1.66
+   "rate": 1.655
   },
   {
    "date": "2026-12-09",
@@ -1275,10 +1275,10 @@
   },
   {
    "date": "2026-12-15",
-   "done": 605,
+   "done": 603,
    "new": 97,
-   "review": 508,
-   "answers": 879,
+   "review": 506,
+   "answers": 877,
    "left": 0,
    "left_new": 985,
    "left_learn": 35,
@@ -1286,7 +1286,7 @@
    "snap": 1797323525,
    "reached": false,
    "complete": true,
-   "rate": 3.025
+   "rate": 3.015
   },
   {
    "date": "2026-12-16",
@@ -1323,40 +1323,40 @@
    "left_learn": 36,
    "left_review": 2180,
    "snap": 1797608217,
-   "done": 247,
+   "done": 561,
    "new": 0,
-   "review": 247,
-   "answers": 286,
+   "review": 561,
+   "answers": 633,
    "complete": true,
-   "rate": 1.235
+   "rate": 2.805
   },
   {
    "date": "2026-12-19",
-   "left": 200,
+   "left": 0,
    "left_new": 887,
    "left_learn": 36,
    "left_review": 2635,
    "snap": 1797706311,
-   "done": 0,
+   "done": 676,
    "new": 0,
-   "review": 0,
-   "answers": 0,
-   "complete": false,
-   "rate": 0.0
+   "review": 676,
+   "answers": 734,
+   "complete": true,
+   "rate": 3.38
   },
   {
    "date": "2026-12-20",
-   "left": 200,
-   "left_new": 887,
-   "left_learn": 36,
-   "left_review": 3036,
-   "snap": 1797765082,
-   "done": 0,
-   "new": 0,
-   "review": 0,
-   "answers": 0,
-   "complete": false,
-   "rate": 0.0
+   "left": 0,
+   "left_new": 889,
+   "left_learn": 141,
+   "left_review": 1806,
+   "snap": 1797782997,
+   "done": 792,
+   "new": 504,
+   "review": 288,
+   "answers": 1245,
+   "complete": true,
+   "rate": 3.96
   }
  ]
 }
