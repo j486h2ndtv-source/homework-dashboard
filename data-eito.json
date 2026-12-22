@@ -1,5 +1,5 @@
 {
- "updated": 1797881404,
+ "updated": 1797904069,
  "today": "2026-12-22",
  "rollover": "04:00",
  "tracking_since": "2026-09-01",
@@ -1368,23 +1368,23 @@
    "done": 444,
    "new": 0,
    "review": 444,
-   "answers": 650,
+   "answers": 652,
    "complete": true,
    "rate": 2.22
   },
   {
    "date": "2026-12-22",
-   "left": 200,
+   "left": 196,
    "left_new": 3,
-   "left_learn": 30,
-   "left_review": 2346,
-   "snap": 1797881404,
-   "done": 0,
+   "left_learn": 29,
+   "left_review": 2342,
+   "snap": 1797904069,
+   "done": 4,
    "new": 0,
-   "review": 0,
-   "answers": 0,
+   "review": 4,
+   "answers": 7,
    "complete": false,
-   "rate": 0.0
+   "rate": 0.02
   }
  ]
 }
