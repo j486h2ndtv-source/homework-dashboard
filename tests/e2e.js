@@ -59,14 +59,14 @@ const set = { subject: "数Ｉ", term: "T3", round: 9, date: "2026-12-22", unit:
   assert.equal(await s.locator("[data-act^=task-], [data-act^=lesson-], .round").count(), 0);
   await t.click("[data-act=task-toggle]"); await s.locator(".check.on").waitFor();
 
-  // schedule: slot -> lesson, the rest of the slot stays open
-  await tab(t, "sched"); await t.click("[data-act=lesson-new][data-date]");
-  assert.equal(await t.inputValue("[name=end]"), "15:00");
-  await t.fill("[name=start]", "16:00"); await t.click("dialog .btn"); await t.locator("dialog .err").getByText("終了は開始より後").waitFor();
-  await t.fill("[name=end]", "18:00"); await t.click("dialog .btn");
-  await tab(s, "sched"); await s.getByText("16:00~18:00").waitFor(); await s.getByText("13:00~16:00").waitFor(); await s.getByText("18:00~21:00").waitFor();
+  // schedule: open times for everyone, held lessons, and the fee for the tutor only; nothing to edit
+  for (const p of [t, s]) { await tab(p, "sched"); await p.getByText("13:00~21:00").waitFor(); await p.getByText("10:00~12:00").waitFor(); assert.equal(await p.locator("[data-act^=lesson-]").count(), 0); }
   assert.equal(await s.getByText("授業料").count(), 0);
   await t.click("[data-seg=fee]"); const fee = await t.innerText("#app"); assert(fee.includes("6,000"), fee);
+
+  // the tutor's own Anki has the same view behind a small link
+  await tab(s, "home"); await s.click("[data-act=who]"); await s.locator("h1").getByText("Anki").waitFor(); assert.equal(await s.locator(".bars").count(), 1);
+  await s.goBack(); await s.locator("h1").getByText("宿題", { exact: true }).waitFor();
 
   // problems: math renders, svg is cleaned, solutions only for the tutor
   for (const p of [t, s]) { await tab(p, "prob"); await p.click("[data-act=set-open]"); await p.locator(".katex").first().waitFor(); }
@@ -84,6 +84,7 @@ const set = { subject: "数Ｉ", term: "T3", round: 9, date: "2026-12-22", unit:
     for (const p of ["answers", "private/settings", "roles"]) assert.equal(await code(tok, p), 403, p);
     for (const p of ["tasks/x", "lessons/x", "shared/exam", "sets/x", "roles/x"]) assert.equal(await code(tok, p, "PATCH"), 403, p);
   }
+  assert.equal(await code(await sign(links.tutor), "lessons/x", "PATCH"), 403);
   for (const p of ["tasks", "sets", "shared/anki"]) assert.equal(await code(null, p), 403, p);
 
   // a renewed link shuts the old one out

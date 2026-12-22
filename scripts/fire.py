@@ -6,7 +6,7 @@ import requests
 from google.auth.transport.requests import AuthorizedSession
 from google.oauth2 import service_account
 
-SCOPES = ["https://www.googleapis.com/auth/cloud-platform", "https://www.googleapis.com/auth/calendar.events"]
+SCOPES = ["https://www.googleapis.com/auth/cloud-platform", "https://www.googleapis.com/auth/calendar.events.readonly"]
 
 
 def enc(v):
@@ -54,6 +54,9 @@ class Fire:
     def set(self, path, data):
         r = self.s.patch(self._url(path), json={"fields": {k: enc(v) for k, v in data.items()}}, timeout=30)
         r.raise_for_status()
+
+    def delete(self, path):
+        self.s.delete(self._url(path), timeout=30).raise_for_status()
 
     def list(self, col):
         out, token = [], None

@@ -10,7 +10,7 @@ service cloud.firestore {
 
     match /shared/{doc}  { allow read: if member(); allow write: if tutor(); }
     match /tasks/{id}    { allow read: if member(); allow write: if tutor(); }
-    match /lessons/{id}  { allow read: if member(); allow write: if tutor(); }
+    match /lessons/{id}  { allow read: if member(); }  // written by scripts/sync_calendar.py only
     match /exams/{id}    { allow read: if member(); allow write: if tutor(); }
     match /sets/{id}     { allow read: if member(); allow write: if tutor(); }
 
