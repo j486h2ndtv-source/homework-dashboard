@@ -34,6 +34,8 @@ function keyFromLink() {
 export async function connect(on) {
   if (globalThis.TUTORING_DEMO) return demo(on);
   const key = keyFromLink();
+  // Opening another link in a tab that already shows the page only changes the hash, so load again with the new link.
+  addEventListener("hashchange", () => { if (keyFromLink()) location.reload(); });
   const [{ initializeApp }, A, F] = await Promise.all(
     ["app", "auth", "firestore"].map(m => import(`${SDK}/firebase-${m}.js`)));
   const app = initializeApp(firebaseConfig);
