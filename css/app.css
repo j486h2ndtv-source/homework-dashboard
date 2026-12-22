@@ -1,18 +1,28 @@
 /* Tutoring: clear Liquid Glass over a white studio. js/glass.js draws the refraction; this file holds type, layout and the plain fallback. */
 :root{
-  color-scheme:light;
+  color-scheme:light dark;
   --bg:#F1F4F9;--card:rgba(255,255,255,.5);--fill:rgba(40,70,110,.10);--fill2:rgba(40,70,110,.06);
   --ink:#0E1726;--ink2:#44505F;--ink3:#5C6878;--sep:rgba(30,55,90,.15);
   --tint:#0A55C8;--deep:#0F4FB8;--aqua:#6FC6F2;--ok-ink:#0F4FB8;--orange:#E08600;--orange-ink:#8F4700;--red:#C40018;
   --edge:inset 0 1px 0 rgba(255,255,255,.95),inset 1px 0 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.55),inset 0 0 0 .5px rgba(255,255,255,.5);
   --glass:linear-gradient(160deg,rgba(255,255,255,.58),rgba(255,255,255,.26));
   --bead:linear-gradient(150deg,rgba(255,255,255,.95),rgba(255,255,255,.25) 55%,rgba(255,255,255,.6));
-  --shadow:0 14px 34px rgba(40,70,110,.13);
+  --track:rgba(40,80,130,.15);--shadow:0 14px 34px rgba(40,70,110,.13);
   --float:0 1px 3px rgba(30,55,90,.12),0 16px 40px rgba(30,55,90,.22);
   --r:30px;--ease:cubic-bezier(.32,.72,0,1);
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Hiragino Kaku Gothic ProN","Inter","Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif;
   --disp:-apple-system,BlinkMacSystemFont,"SF Pro Display","Hiragino Sans","Hiragino Kaku Gothic ProN","Inter Display","Inter","Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif;
 }
+@media (prefers-color-scheme:dark){:root{
+  --bg:#05080E;--card:rgba(32,42,58,.6);--fill:rgba(160,195,240,.15);--fill2:rgba(160,195,240,.09);
+  --ink:#F2F6FC;--ink2:#B4C0D0;--ink3:#97A5B8;--sep:rgba(190,215,250,.17);
+  --tint:#86BDFF;--deep:#2F7DF0;--aqua:#9BE0FF;--ok-ink:#A9D0FF;--orange:#FFB04A;--orange-ink:#FFC67A;--red:#FF8F92;
+  --edge:inset 0 1px 0 rgba(255,255,255,.42),inset 1px 0 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(255,255,255,.16),inset 0 0 0 .5px rgba(255,255,255,.14);
+  --glass:linear-gradient(160deg,rgba(70,90,120,.46),rgba(18,26,40,.52));
+  --bead:linear-gradient(150deg,rgba(205,225,255,.34),rgba(120,150,200,.10) 55%,rgba(190,215,255,.20));
+  --track:rgba(170,200,240,.17);--shadow:0 14px 34px rgba(0,0,0,.4);
+  --float:0 1px 3px rgba(0,0,0,.4),0 16px 40px rgba(0,0,0,.55);
+}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;}
 body{margin:0;position:relative;min-height:100dvh;background:var(--bg) url(../img/glass.jpg) top/100% auto repeat-y;color:var(--ink);font:400 16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -43,6 +53,7 @@ h1{font:700 40px/1.14 var(--disp);letter-spacing:-.025em}
 h2{font:700 21px/1.3 var(--disp);letter-spacing:-.01em}
 .h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:30px 4px 10px}
 .h{min-height:69px}
+.h h2 small{margin-left:8px}
 .h small{font:400 14px/1.4 var(--sans);color:var(--ink2)}
 .link{color:var(--tint);font:400 16px/1.4 var(--sans);min-height:32px}
 
@@ -73,13 +84,19 @@ button.row:active{background:var(--fill2)}
 .ring{position:relative;display:block;aspect-ratio:1}
 .ring svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-linecap:round}
-.ring .tr{stroke:rgba(40,80,130,.13)}
+.ring .tr{stroke:var(--track)}
 .g1a{stop-color:var(--aqua)}.g1b{stop-color:var(--deep)}
 .ring .ar{stroke:url(#g1);transition:stroke-dashoffset .9s var(--ease)}
 .ring.dim .tr{stroke:var(--fill)}
 
 /* today */
-.hero{display:block;padding:22px 24px 20px;width:100%;text-align:left}
+.hero{position:relative}
+.hero>button{display:block;padding:22px 24px 20px;width:100%;text-align:left;border-radius:var(--r)}
+.hero>button:focus-visible{outline-offset:-4px}
+.ext{display:inline-flex;align-items:center;gap:3px;min-height:44px;padding:0 11px 0 17px;border-radius:999px;background:var(--bead);box-shadow:var(--edge),0 4px 12px rgba(30,55,90,.16);color:var(--tint);font:600 14px/1 var(--sans);text-decoration:none;white-space:nowrap}
+.ext .ic{width:19px;height:19px;stroke-width:2}
+.ext:active{opacity:.6}
+.hero .ext{position:absolute;z-index:1;top:12px;right:12px}
 .cap{font:500 16px/1.4 var(--sans);color:var(--ink)}
 .huge{display:block;margin:2px 0 14px -4px;font:300 clamp(92px,27vw,112px)/1 var(--disp);letter-spacing:-.055em;white-space:nowrap}
 .huge small{font:500 21px/1 var(--sans);letter-spacing:0;margin-left:9px}
@@ -127,7 +144,7 @@ button.row:active{background:var(--fill2)}
 .detail span:last-child{color:var(--ink2);text-align:right}
 .bars{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:clamp(4px,1.4vw,12px);align-items:end;height:168px;padding:8px 20px 0}
 .bars div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px;font:500 11px/1 var(--sans);color:var(--ink2)}
-.bars i{display:block;width:100%;max-width:26px;min-height:3px;border-radius:6px;background:rgba(40,80,130,.2)}
+.bars i{display:block;width:100%;max-width:26px;min-height:3px;border-radius:6px;background:var(--track)}
 .bars .ok i{background:linear-gradient(var(--aqua),var(--deep));box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
 .bars .ok{color:var(--ink)}
 .bars small{font:400 11px/1 var(--sans);color:var(--ink3);padding-bottom:18px}
@@ -228,7 +245,7 @@ dialog[open]::backdrop{animation:fade .3s}
   .today{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:stretch}
   .today .two{margin-top:0;grid-template-columns:1fr;gap:18px}
   .tile{min-height:0;padding:22px 26px}
-  .hero{padding:28px 32px 26px}
+  .hero>button{padding:28px 32px 26px}.hero .ext{top:20px;right:22px}
   .huge{font-size:148px;margin-bottom:18px}.huge.word{font-size:104px}
   .week .ring{width:34px}
   .big{font-size:50px}
@@ -243,3 +260,15 @@ dialog[open]::backdrop{animation:fade .3s}
 .nav[hidden]{display:none}
 .md .katex-display{margin:0}.tile .cap{margin-bottom:10px}
 .link{min-height:0;line-height:1.3;padding:6px 0;margin:-6px 0}.top+.tasks>.h,.top+.read>.h:first-child{padding-top:0;min-height:44px}
+
+/* dark: the same glass in an unlit room */
+@media (prefers-color-scheme:dark){
+  body{background-image:url(../img/glass-dark.jpg)}
+  .tube{background:linear-gradient(rgba(0,0,0,.5),rgba(150,185,235,.14) 70%,rgba(200,225,255,.22));box-shadow:inset 0 1px 3px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.12)}
+  .tube i{box-shadow:inset 0 -5px 8px rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.22),0 0 18px rgba(70,150,255,.45)}
+  .check.on .ic{color:#0A1626}
+  .btn:not(.sec){background:linear-gradient(#2F78E4,#1B59BE)}
+  dialog{background:linear-gradient(170deg,rgba(44,58,80,.80),rgba(14,20,32,.82))}
+  dialog::backdrop{background:rgba(0,0,0,.5)}
+}
+@media print{:root{--ink:#000;--ink2:#333;--sep:#bbb;--fill2:none}body{background:#fff}#glass{display:none}}

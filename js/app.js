@@ -28,7 +28,7 @@ const P = {
   home: '<circle cx="12" cy="12" r="8.5"/><path d="m8.4 12.3 2.5 2.5 4.8-5.2"/>',
   sched: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.4V12l3.2 2"/>',
   prob: '<path d="M6.8 3.8h7.4L19 8.6v9.6a2.4 2.4 0 0 1-2.4 2.4H7.4A2.4 2.4 0 0 1 5 18.2V5.6a1.8 1.8 0 0 1 1.8-1.8Z"/><path d="M14 4v5h5M8.7 13h6.6M8.7 16.5h4.2"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', check: '<path d="m5.5 12.5 4.3 4.3 8.7-9.6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', out: '<path d="M8 16 16.5 7.5M9 7h8v8"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', check: '<path d="m5.5 12.5 4.3 4.3 8.7-9.6"/>',
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 const chev = '<svg class="ic chev" viewBox="0 0 9 16" aria-hidden="true"><path d="m1.5 1.5 6 6.5-6 6.5"/></svg>';
@@ -40,6 +40,7 @@ function ring(rate, w, cls = "") {
   return `<span class="ring ${cls}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="${r}" stroke-width="${w}"/>${v > 0
     ? `<circle class="ar" cx="50" cy="50" r="${r}" stroke-width="${w}" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - v)}"/>` : ""}</svg></span>`;
 }
+const ankiLink = `<a class="ext" href="https://ankiweb.net/decks" target="_blank" rel="noopener">AnkiWebを開く${ic("out")}</a>`;
 const tube = v => `<span class="tube"><i style="width:${Math.max(0, Math.min(1, v || 0)) * 100}%"></i></span>`;
 
 /* ---------- state ---------- */
@@ -110,10 +111,10 @@ function hero() {
   const by = Object.fromEntries(d.days.map(e => [e.date, e])), t = by[d.today] || { done: 0, left: 0, rate: 0 };
   const ok = t.complete, rv = (t.left_review || 0) + (t.left_learn || 0);
   const week = Array.from({ length: 7 }, (_, i) => { const x = pd(d.today); x.setDate(x.getDate() - 6 + i); return iso(x); });
-  return `<button class="card hero" data-act="tab" data-tab="home"><span class="cap">Anki</span>${ok
+  return `<div class="card hero">${ankiLink}<button data-act="tab" data-tab="home"><span class="cap">Anki</span>${ok
     ? '<span class="huge word">完了</span>' : `<span class="huge n">${num(t.left)}<small>枚のこり</small></span>`}
     ${tube(ok ? 1 : t.rate)}<span class="legend n"><span>${ok ? `${d.streak}日連続` : `新規 ${num(t.left_new)} ･ 復習 ${num(rv)}<br>締切まで ${deadline(d)}`}</span><b>${ok ? 100 : pct(t.rate)}%</b></span>
-    <span class="week" aria-hidden="true">${week.map(x => `<span class="${x === d.today ? "now" : ""}"><small>${W[pd(x).getDay()]}</small>${ring(by[x]?.complete ? 1 : by[x]?.rate, 14, by[x]?.rate ? "" : "dim")}</span>`).join("")}</span></button>`;
+    <span class="week" aria-hidden="true">${week.map(x => `<span class="${x === d.today ? "now" : ""}"><small>${W[pd(x).getDay()]}</small>${ring(by[x]?.complete ? 1 : by[x]?.rate, 14, by[x]?.rate ? "" : "dim")}</span>`).join("")}</span></button></div>`;
 }
 
 function pToday() {
@@ -161,10 +162,10 @@ function ankiView(d) {
 }
 
 function pHome() {
-  if (UI.who) return `<button class="back" data-act="who" data-v="">${chev}宿題</button>${top("Anki", TUTOR)}${ankiView(S.ankiTutor)}`;
+  if (UI.who) return `<button class="back" data-act="who" data-v="">${chev}宿題</button>${top("Anki", TUTOR, ankiLink)}${ankiView(S.ankiTutor)}`;
   const open = openTasks(), done = doneTasks();
   return top("宿題") + `<section class="tasks">${head("Anki以外の宿題", add("task-new", "宿題を追加"))}${list([...open, ...done.slice(0, 5)].map(taskRow), "今はありません。")}</section>
-    <section>${head("Anki", `<small>${STUDENT}</small>`)}${ankiView(S.anki)}</section>
+    <section>${head(`Anki <small>${STUDENT}</small>`, ankiLink)}${ankiView(S.anki)}</section>
     ${S.ankiTutor ? `<p class="quiet"><button data-act="who" data-v="1">${TUTOR}のAnki</button></p>` : ""}`;
 }
 const stamp = t => { const d = new Date(t * 1000); return `${md2(iso(d))} ${d.getHours()}:${pad(d.getMinutes())}`; };

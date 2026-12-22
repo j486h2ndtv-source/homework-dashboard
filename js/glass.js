@@ -3,7 +3,7 @@
 // Without WebGL2 the cards fall back to the plain CSS glass in app.css.
 const FS = `#version 300 es
 precision highp float;
-uniform sampler2D tex;uniform vec2 page;uniform vec4 box;uniform float rad,frost,mode;in vec2 p;out vec4 o;
+uniform sampler2D tex;uniform vec2 page;uniform vec4 box;uniform float rad,frost,mode,dark;in vec2 p;out vec4 o;
 vec3 bg(vec2 q,float l){return textureLod(tex,vec2(q.x/page.x,q.y/(page.x*3.)),l).rgb;}
 float sd(vec2 q){vec2 h=box.zw*.5,d=abs(q-box.xy-h)-h+rad;return length(max(d,0.))+min(max(d.x,d.y),0.)-rad;}
 vec3 soft(vec2 q,float r,float l){vec3 c=bg(q,l)*2.;for(int i=0;i<8;i++){float a=float(i)*.7854;c+=bg(q+r*vec2(cos(a),sin(a)),l)+bg(q+r*1.9*vec2(cos(a+.39),sin(a+.39)),l+.6)*.6;}return c/14.8;}
@@ -11,7 +11,7 @@ void main(){
   if(mode<.5){o=vec4(bg(p,0.),1.);return;}
   float d=sd(p);
   float s=.17*exp(-pow(max(sd(p-vec2(0.,12.))+8.,0.)/17.,2.))+.07*exp(-max(sd(p-vec2(0.,1.5)),0.)/2.5);
-  vec3 sh=vec3(.20,.30,.45);
+  s*=1.+1.6*dark;vec3 sh=mix(vec3(.20,.30,.45),vec3(0.),dark);
   float in_=clamp(.5-d*OSS,0.,1.);
   if(in_<=0.){o=vec4(sh*s,s);return;}
   vec2 n=normalize(vec2(sd(p+vec2(.5,0.))-sd(p-vec2(.5,0.)),sd(p+vec2(0.,.5))-sd(p-vec2(0.,.5)))+1e-5);
@@ -19,12 +19,12 @@ void main(){
   vec2 off=-n*b*w*2.4;
   vec3 c;c.r=soft(p+off*.92,3.5,1.2).r;c.g=soft(p+off,3.5,1.2).g;c.b=soft(p+off*1.09,3.5,1.2).b;
   float f=frost*(1.-.72*smoothstep(.0,.9,e));
-  c=mix(c,vec3(1.),f);
+  c=mix(c,mix(vec3(1.),vec3(.115,.140,.185),dark),mix(f,min(f*1.15,.92),dark));
   c=mix(c,c*vec3(.80,.87,.95),.55*smoothstep(.55,1.,e)*(1.-smoothstep(.93,1.,e)));
   float L=dot(n,normalize(vec2(-.55,-.84)));
-  float rim=smoothstep(1.7,.2,abs(d+1.1)),lit=pow(abs(L),2.2);
+  float rim=smoothstep(1.7,.2,abs(d+1.1))*mix(1.,.62,dark),lit=pow(abs(L),2.2),k=mix(1.,.45,dark);
   c+=rim*(.18+.95*lit);
-  c+=.16*smoothstep(.25,.95,e)*pow(max(L,0.),3.)+.10*smoothstep(.35,.95,e)*pow(max(-L,0.),4.);
+  c+=k*.16*smoothstep(.25,.95,e)*pow(max(L,0.),3.)+k*.10*smoothstep(.35,.95,e)*pow(max(-L,0.),4.);
   c-=.07*smoothstep(1.4,.0,abs(d+.2))*(1.-lit);
   o=vec4(mix(sh*s,min(c,1.),in_),mix(s,1.,in_));
 }`;
@@ -33,7 +33,16 @@ uniform vec4 quad;uniform vec2 size;out vec2 p;void main(){vec2 v=vec2(gl_Vertex
 
 const root = document.documentElement, app = document.getElementById("app"), cv = document.createElement("canvas");
 cv.id = "glass"; cv.setAttribute("aria-hidden", "true");
-let g = null, U = {}, img = null, raf = 0;
+const dark = matchMedia("(prefers-color-scheme: dark)");
+let g = null, U = {}, img = null, tex = null, raf = 0;
+
+function texture() {
+  if (tex) g.deleteTexture(tex);
+  tex = g.createTexture(); g.bindTexture(g.TEXTURE_2D, tex);
+  g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, img); g.generateMipmap(g.TEXTURE_2D);
+  g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR);
+  g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.MIRRORED_REPEAT);
+}
 
 function init() {
   g = cv.getContext("webgl2", { alpha: false, antialias: false, depth: false });
@@ -45,11 +54,8 @@ function init() {
   g.linkProgram(pr);
   if (!g.getProgramParameter(pr, g.LINK_STATUS)) { console.warn(g.getProgramInfoLog(pr)); return false; }
   g.useProgram(pr);
-  for (const k of ["page", "box", "rad", "frost", "mode", "quad", "size", "uS"]) U[k] = g.getUniformLocation(pr, k);
-  g.bindTexture(g.TEXTURE_2D, g.createTexture());
-  g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, img); g.generateMipmap(g.TEXTURE_2D);
-  g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR);
-  g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.MIRRORED_REPEAT);
+  for (const k of ["page", "box", "rad", "frost", "mode", "dark", "quad", "size", "uS"]) U[k] = g.getUniformLocation(pr, k);
+  texture();
   g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
   return true;
 }
@@ -63,7 +69,7 @@ function draw() {
   const W = Math.round(w * s), H = Math.round(h * s);
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   cv.style.height = `${h}px`;
-  g.viewport(0, 0, W, H); g.uniform2f(U.size, w, h); g.uniform2f(U.page, w, h); g.uniform1f(U.uS, s);
+  g.viewport(0, 0, W, H); g.uniform2f(U.size, w, h); g.uniform2f(U.page, w, h); g.uniform1f(U.uS, s); g.uniform1f(U.dark, dark.matches ? 1 : 0);
   g.uniform1f(U.mode, 0); g.uniform4f(U.quad, 0, 0, w, h); g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
   g.uniform1f(U.mode, 1);
   for (const el of app.querySelectorAll(".card,.seg")) {
@@ -78,9 +84,17 @@ function draw() {
 export const glass = () => { raf ||= requestAnimationFrame(draw); };
 
 const start = () => { if (init()) { document.body.prepend(cv); root.classList.add("lg"); draw(); } };
-cv.addEventListener("webglcontextlost", e => { e.preventDefault(); g = null; root.classList.remove("lg"); });
+cv.addEventListener("webglcontextlost", e => { e.preventDefault(); g = tex = null; root.classList.remove("lg"); });
 cv.addEventListener("webglcontextrestored", start);
 new ResizeObserver(glass).observe(app);
 addEventListener("resize", glass);
-img = new Image(); img.src = globalThis.TUTORING_GLASS || "img/glass.jpg";
-img.decode().then(start).catch(e => console.warn("glass", e));
+async function load() {
+  const d = dark.matches, i = new Image();
+  i.src = globalThis.TUTORING_GLASS?.[+d] || (d ? "img/glass-dark.jpg" : "img/glass.jpg");
+  try { await i.decode(); } catch (e) { return console.warn("glass", e); }
+  if (d !== dark.matches) return;
+  img = i;
+  if (g) { texture(); draw(); } else start();
+}
+dark.addEventListener("change", load);
+load();

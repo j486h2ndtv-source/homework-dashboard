@@ -51,6 +51,7 @@ const set = { subject: "数Ｉ", term: "T3", round: 9, date: "2026-12-22", unit:
 
   const [t, s, parent] = await Promise.all([links.tutor, links.student, links.parent].map(l => open(hash(l))));
   const tab = (p, k) => p.click(`.nav [data-tab=${k}]`);
+  assert.equal(await parent.locator(".hero a.ext").getAttribute("href"), "https://ankiweb.net/decks");
   await parent.locator(".huge", { hasText: /^5枚のこり$/ }).waitFor();
 
   // homework: the tutor adds, the student sees it live but has no controls
