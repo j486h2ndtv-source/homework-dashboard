@@ -1,12 +1,9 @@
-name: Update Anki stats
+name: Update
 
 on:
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ["scripts/**", ".github/workflows/**"]
 
 permissions:
   contents: write
@@ -21,6 +18,7 @@ jobs:
     timeout-minutes: 10
     env:
       TZ: Asia/Tokyo
+      FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,12 +27,20 @@ jobs:
           cache: pip
           cache-dependency-path: scripts/requirements.txt
       - run: pip install -r scripts/requirements.txt
-      - name: Sync AnkiWeb and write data.json
+      - name: Calendar (open times, and what was really held)
+        continue-on-error: true
+        env:
+          CALENDAR_ID: ${{ secrets.CALENDAR_ID }}
+        run: python scripts/sync_calendar.py
+      - name: Get the Anki history
+        run: python scripts/sync_anki.py pull
+      - name: Student's Anki (3rd Term deck)
         env:
           ANKI_USER: ${{ secrets.ANKI_USER }}
           ANKI_PASS: ${{ secrets.ANKI_PASS }}
         run: python scripts/fetch_anki.py data.json
-      - name: Same for the tutor's own account (every deck except Archive)
+      - name: Tutor's own Anki (every deck except Archive)
+        continue-on-error: true
         env:
           ANKI_USER: ${{ secrets.ANKI_USER_EITO }}
           ANKI_PASS: ${{ secrets.ANKI_PASS_EITO }}
@@ -42,21 +48,14 @@ jobs:
           ANKI_EXCLUDE: Archive
           TRACK_FROM: "2026-09-01"
           QUOTA: "200"
+        run: python scripts/fetch_anki.py data-eito.json
+      - name: Save the Anki numbers
+        run: python scripts/sync_anki.py push
+      - name: Keep the schedule alive (GitHub stops it after 60 days without a commit)
         run: |
-          if [ -z "$ANKI_USER" ]; then echo "no account yet"; exit 0; fi
-          python scripts/fetch_anki.py data-eito.json
-      - name: Tutor's available times from the "授業OK" Google Calendar
-        continue-on-error: true
-        env:
-          GCAL_ICS: ${{ secrets.GCAL_ICS }}
-        run: python scripts/fetch_availability.py availability.json
-      - name: Commit if changed
-        run: |
-          git add data.json
-          if [ -f availability.json ]; then git add availability.json; fi
-          if [ -f data-eito.json ]; then git add data-eito.json; fi
-          if git diff --cached --quiet; then echo "no change"; exit 0; fi
-          git config user.name "anki-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update stats"
-          git push
+          if [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -gt 2592000 ]; then
+            git config user.name "anki-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --allow-empty -m "Keep the schedule alive"
+            git push
+          fi
