@@ -11,6 +11,7 @@ function demo(on) {
   if (role !== "tutor") { delete d.answers; delete d.settings; }
   on({ role, ...d });
   addEventListener("tutoring-role", e => on({ role: e.detail }));
+  addEventListener("tutoring-patch", e => on(e.detail));
   const rows = {};
   const emit = c => on({ [c]: [...rows[c].values()] });
   for (const c of [...LISTS, "answers"]) rows[c] = new Map((d[c] || []).map(x => [x.id, x]));
