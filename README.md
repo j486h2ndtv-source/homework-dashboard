@@ -1,11 +1,12 @@
-# homework-dashboard
+# Tutoring
 
-A small page that shows how much of the day's Anki work is done.
+One page for homework, schedule and practice problems. Static files on GitHub Pages; the data lives in Firestore.
 
-- `scripts/fetch_anki.py` downloads a fresh copy of the collection from AnkiWeb (never uploads) and writes `data.json`.
-- `.github/workflows/update.yml` runs it every 15 minutes and commits `data.json` when it changes.
-- `tasks.json` lists homework outside Anki (`status`: 未着手 / 一部 / 完了).
-- `scripts/fetch_availability.py` reads the tutor's "授業OK" Google Calendar (secret iCal URL) and writes `availability.json` (title = place, description = note). Shown in the student view only; past slots are hidden.
-- `index.html` is served by GitHub Pages.
+- `index.html`, `css/`, `js/` : the page. No build step. `js/store.js` is the data layer, `js/config.js` holds the (public) Firebase identifiers.
+- `firestore.rules` : who can read what. Everyone signs in with a personal link (`#k=<role>.<secret>`). Only the tutor writes; solutions and the hourly rate are readable by the tutor only.
+- `.github/workflows/update.yml` : every 15 minutes, downloads the Anki numbers (`scripts/fetch_anki.py`, never uploads) and reads the "授業OK" calendar (`scripts/sync_calendar.py`).
+- `tools/setup.py` : first-time setup and link renewal. `tools/build.py` : publishes a problem set.
+- `tests/` : run with `tests/run.sh` (Firebase emulators + Playwright).
 
-Secrets: `ANKI_USER`, `ANKI_PASS`, `GCAL_ICS` (secret iCal address of the "授業OK" calendar).
+Secrets: `FIREBASE_SA`, `ANKI_USER`, `ANKI_PASS`, `ANKI_USER_EITO`, `ANKI_PASS_EITO`.
+The calendar id is in Firestore (`private/settings.calendar`). Share the calendar with the service account ("See all event details") and enable the Google Calendar API in the Firebase project.

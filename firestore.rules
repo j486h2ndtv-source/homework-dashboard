@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // roles/{uid} = {role: "tutor" | "student" | "parent"}; written only by the setup script (admin).
+    function role() {
+      return get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role;
+    }
+    function tutor() { return request.auth != null && role() == 'tutor'; }
+    function member() { return request.auth != null && role() in ['tutor', 'student', 'parent']; }
+
+    match /shared/{doc}  { allow read: if member(); allow write: if tutor(); }
+    match /tasks/{id}    { allow read: if member(); allow write: if tutor(); }
+    match /lessons/{id}  { allow read: if member(); }  // written by scripts/sync_calendar.py only
+    match /exams/{id}    { allow read: if member(); allow write: if tutor(); }
+    match /sets/{id}     { allow read: if member(); allow write: if tutor(); }
+
+    // Solutions and the hourly rate never leave the tutor's own link.
+    match /answers/{id}  { allow read, write: if tutor(); }
+    match /private/{id}  { allow read, write: if tutor(); }
+  }
+}

@@ -1,2 +1,7 @@
 __pycache__/
 *.anki2
+data*.json
+*sa*.json
+seed*.json
+tool.json
+*-debug.log
