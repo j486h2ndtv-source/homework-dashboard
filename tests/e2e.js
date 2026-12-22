@@ -51,7 +51,7 @@ const set = { subject: "数Ｉ", term: "T3", round: 9, date: "2026-12-22", unit:
 
   const [t, s, parent] = await Promise.all([links.tutor, links.student, links.parent].map(l => open(hash(l))));
   const tab = (p, k) => p.click(`.nav [data-tab=${k}]`);
-  await parent.getByText("あと5").waitFor();
+  await parent.locator(".huge", { hasText: /^5枚のこり$/ }).waitFor();
 
   // homework: the tutor adds, the student sees it live but has no controls
   await tab(t, "home"); await t.click("[data-act=task-new]"); await t.fill("[name=title]", "<b>問題集</b> p.5"); await t.fill("[name=due]", day(-1)); await t.click("dialog .btn");

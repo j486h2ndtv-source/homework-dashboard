@@ -1,5 +1,6 @@
 import { connect } from "./store.js";
 import { md, loadKatex } from "./md.js";
+import { glass } from "./glass.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -28,19 +29,18 @@ const P = {
   sched: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.4V12l3.2 2"/>',
   prob: '<path d="M6.8 3.8h7.4L19 8.6v9.6a2.4 2.4 0 0 1-2.4 2.4H7.4A2.4 2.4 0 0 1 5 18.2V5.6a1.8 1.8 0 0 1 1.8-1.8Z"/><path d="M14 4v5h5M8.7 13h6.6M8.7 16.5h4.2"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', check: '<path d="m5.5 12.5 4.3 4.3 8.7-9.6"/>',
-  flag: '<path d="M6 21V4.5M6 5c4-2.5 7 2 12 0v8.5c-5 2-8-2.5-12 0"/>',
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 const chev = '<svg class="ic chev" viewBox="0 0 9 16" aria-hidden="true"><path d="m1.5 1.5 6 6.5-6 6.5"/></svg>';
 const chevL = '<svg class="ic chev" style="transform:scaleX(-1)" viewBox="0 0 9 16" aria-hidden="true"><path d="m1.5 1.5 6 6.5-6 6.5"/></svg>';
 
-// Progress ring. The arc runs from green to mint, as one gradient shared by the whole page (#g1 in index.html).
+// Progress ring. The arc uses one gradient shared by the whole page (#g1 in index.html).
 function ring(rate, w, cls = "") {
   const r = 50 - w / 2, c = 2 * Math.PI * r, v = Math.max(0, Math.min(1, rate || 0));
   return `<span class="ring ${cls}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="${r}" stroke-width="${w}"/>${v > 0
     ? `<circle class="ar" cx="50" cy="50" r="${r}" stroke-width="${w}" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - v)}"/>` : ""}</svg></span>`;
 }
-const app = (n, c) => `<span class="app ${c}">${ic(n)}</span>`;
+const tube = v => `<span class="tube"><i style="width:${Math.max(0, Math.min(1, v || 0)) * 100}%"></i></span>`;
 
 /* ---------- state ---------- */
 const S = { role: null, anki: null, ankiTutor: null, slots: null, exam: null, tasks: [], lessons: [], exams: [], sets: [], answers: [], settings: {} };
@@ -110,20 +110,19 @@ function hero() {
   const by = Object.fromEntries(d.days.map(e => [e.date, e])), t = by[d.today] || { done: 0, left: 0, rate: 0 };
   const ok = t.complete, rv = (t.left_review || 0) + (t.left_learn || 0);
   const week = Array.from({ length: 7 }, (_, i) => { const x = pd(d.today); x.setDate(x.getDate() - 6 + i); return iso(x); });
-  return `<button class="card hero" data-act="tab" data-tab="home"><span class="up">${ring(ok ? 1 : t.rate, 13.5).replace("</span>", `<span class="c"><b class="n">${ok ? 100 : pct(t.rate)}<small>%</small></b></span></span>`)}
-    <span><span class="cap">Anki</span>${ok
-    ? `<span class="big">完了</span><span class="s">今日の分はおしまい。${d.streak}日連続</span>`
-    : `<span class="big n">あと${num(t.left)}<small>枚</small></span><span class="s n">新規 ${num(t.left_new)} ･ 復習 ${num(rv)}<br>締切まで ${deadline(d)}</span>`}</span></span>
+  return `<button class="card hero" data-act="tab" data-tab="home"><span class="cap">Anki</span>${ok
+    ? '<span class="huge word">完了</span>' : `<span class="huge n">${num(t.left)}<small>枚のこり</small></span>`}
+    ${tube(ok ? 1 : t.rate)}<span class="legend n"><span>${ok ? `${d.streak}日連続` : `新規 ${num(t.left_new)} ･ 復習 ${num(rv)}<br>締切まで ${deadline(d)}`}</span><b>${ok ? 100 : pct(t.rate)}%</b></span>
     <span class="week" aria-hidden="true">${week.map(x => `<span class="${x === d.today ? "now" : ""}"><small>${W[pd(x).getDay()]}</small>${ring(by[x]?.complete ? 1 : by[x]?.rate, 14, by[x]?.rate ? "" : "dim")}</span>`).join("")}</span></button>`;
 }
 
 function pToday() {
   const n = new Date(), next = freeSlots()[0], ex = S.exam, open = openTasks(), sets = setsSorted();
   const left = ex ? dayDiff(ex.from, todayIso()) : null;
-  const open1 = `<button class="card tile" data-act="tab" data-tab="sched" data-seg="plan"><span class="cap">${app("sched", "blue")}空き時間</span>${next
+  const open1 = `<button class="card tile" data-act="tab" data-tab="sched" data-seg="plan"><span class="cap">空き時間</span>${next
     ? `<span class="big n">${rel(next.date)}</span><span class="s n">${md2(next.date)}<br>${timeOf(next)} ${esc(next.place)}</span>`
     : '<span class="big">なし</span><span class="s">登録されると表示</span>'}</button>`;
-  const exam = `<button class="card tile" data-act="tab" data-tab="sched" data-seg="exam"><span class="cap">${app("flag", "red")}試験</span>${ex
+  const exam = `<button class="card tile" data-act="tab" data-tab="sched" data-seg="exam"><span class="cap">試験</span>${ex
     ? `<span class="big n">${left > 0 ? `あと${left}<small>日</small>` : dayDiff(ex.to, todayIso()) >= 0 ? "試験期間" : "終了"}</span><span class="s n">${esc(ex.title)}<br>${md2(ex.from)}~${md2(ex.to)}</span>`
     : '<span class="big">未定</span><span class="s">日程が決まったら表示</span>'}</button>`;
   return top("今日", `${n.getMonth() + 1}月${n.getDate()}日 ${W[n.getDay()]}曜日`) +
@@ -157,7 +156,7 @@ function ankiView(d) {
   return `<div class="cols"><div class="grid"><div class="card stats"><div><b class="n">${d.streak}<small>日</small></b><span>連続達成</span></div><div><b class="n">${d.best_streak}<small>日</small></b><span>自己ベスト</span></div><div><b class="n">${pct(d.avg_rate)}<small>%</small></b><span>平均達成率</span></div></div>
     ${card(`${monthHead(m, "hw-month", m > first, m < cur)}${monthGrid(m, cell)}<div class="detail" aria-live="polite"><span class="n">${md2(sel)}</span><span class="n">${num(e.done)}枚 ･ ${e.complete ? "完了" : `${pct(e.rate)}%${sel === d.today ? "" : e.left != null ? ` (残り${num(e.left)}枚)` : ""}`}</span></div>`)}</div>
     <div class="grid" id="ankiR">${card(`<div class="mh"><b>毎日の枚数</b></div><div class="bars">${last.map(x => `<div class="${x.complete ? "ok" : ""}"><span class="n">${x.done || 0}</span><i style="height:${Math.round((x.done || 0) / max * 96)}px"></i><small class="n">${pd(x.date).getDate()}</small></div>`).join("")}</div>`)}
-    ${card(`<span class="cap">覚えてきた枚数</span><span class="big n">${num(learned)}<small>枚</small></span><div class="meter"><i style="width:${learned + left ? learned / (learned + left) * 100 : 0}%"></i></div><p class="s n" style="color:var(--ink2);font-size:14px">${d.quota ? `${md2(d.tracking_since)}から${num(d.complete_days)}日完了しています。` : left ? `新規は残り${num(left)}枚。毎日続ければ${md2(f)}に終わります${before > 0 ? ` (試験の${before}日前)` : ""}。` : "新規カードはすべて終わっています。"}</p>`, "pad")}</div></div>
+    ${card(`<span class="cap">覚えてきた枚数</span><span class="big n">${num(learned)}<small>枚</small></span>${tube(learned + left ? learned / (learned + left) : 0)}<p class="s n" style="color:var(--ink2);font-size:14px">${d.quota ? `${md2(d.tracking_since)}から${num(d.complete_days)}日完了しています。` : left ? `新規は残り${num(left)}枚。毎日続ければ${md2(f)}に終わります${before > 0 ? ` (試験の${before}日前)` : ""}。` : "新規カードはすべて終わっています。"}</p>`, "pad")}</div></div>
     <p class="note">${d.quota ? `1日${num(d.quota)}枚で完了です。` : "その日のうちに一度でも新規と復習が0になれば完了です。"}日付は${esc(d.rollover)}に切り替わります。最終更新 ${stamp(d.updated)}</p>`;
 }
 
@@ -245,14 +244,13 @@ const TABS = [["today", "今日", pToday], ["home", "宿題", pHome], ["sched", 
 function render() {
   cancelAnimationFrame(frame);
   if (!S.role) return;
-  $("#nav").innerHTML = `<span class="brand">Tutoring</span>${TABS.map(([k, l]) => `<button data-act="tab" data-tab="${k}" ${UI.tab === k ? 'aria-current="page"' : ""}>${ic(k)}<span>${l}</span></button>`).join("")}`;
+  $("#nav").innerHTML = `${TABS.map(([k, l]) => `<button data-act="tab" data-tab="${k}" ${UI.tab === k ? 'aria-current="page"' : ""}>${ic(k)}<span>${l}</span></button>`).join("")}`;
   $("#nav").hidden = false;
   const f = document.activeElement?.closest?.("#app [data-act]"), again = f && `[data-act="${f.dataset.act}"]${["id", "d", "seg", "n", "v"].map(k => f.dataset[k] == null ? "" : `[data-${k}="${CSS.escape(f.dataset[k])}"]`).join("")}`;
   document.body.dataset.tab = UI.tab;
-  const wash = getComputedStyle(document.body).getPropertyValue("--wash");
-  document.querySelectorAll("meta[name=theme-color]").forEach(m => { m.content = wash; });
   $("#app").innerHTML = TABS.find(t => t[0] === UI.tab)[2]();
   if (again) $(`#app ${again}`)?.focus({ preventScroll: true });
+  glass();
 }
 const later = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(render); };
 function go(patch, push = true) {
@@ -263,7 +261,7 @@ function go(patch, push = true) {
 }
 addEventListener("popstate", e => { $("#sheet").close(); if (e.state) { Object.assign(UI, e.state); render(); } });
 
-function gate(title, text) { $("#nav").hidden = true; $("#app").innerHTML = `<div class="gate"><b>${title}</b><p>${text}</p></div>`; }
+function gate(title, text) { $("#nav").hidden = true; $("#app").innerHTML = `<div class="gate"><b>${title}</b><p>${text}</p></div>`; glass(); }
 let toastT;
 function toast(s) { const t = $("#toast"); t.textContent = s; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2200); }
 
