@@ -1,6 +1,5 @@
 import { connect } from "./store.js";
 import { md, loadKatex } from "./md.js";
-import { skyVars, sky, scene, figure, tone } from "./art.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -35,8 +34,13 @@ const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]}<
 const chev = '<svg class="ic chev" viewBox="0 0 9 16" aria-hidden="true"><path d="m1.5 1.5 6 6.5-6 6.5"/></svg>';
 const chevL = '<svg class="ic chev" style="transform:scaleX(-1)" viewBox="0 0 9 16" aria-hidden="true"><path d="m1.5 1.5 6 6.5-6 6.5"/></svg>';
 
-// One day as a small sky: the higher the sun, the more of that day's cards are done.
-const orb = rate => `<span class="orb" style="${skyVars(rate)}"><i></i></span>`;
+// Progress ring. The arc runs from green to mint, as one gradient shared by the whole page (#g1 in index.html).
+function ring(rate, w, cls = "") {
+  const r = 50 - w / 2, c = 2 * Math.PI * r, v = Math.max(0, Math.min(1, rate || 0));
+  return `<span class="ring ${cls}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="${r}" stroke-width="${w}"/>${v > 0
+    ? `<circle class="ar" cx="50" cy="50" r="${r}" stroke-width="${w}" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - v)}"/>` : ""}</svg></span>`;
+}
+const app = (n, c) => `<span class="app ${c}">${ic(n)}</span>`;
 
 /* ---------- state ---------- */
 const S = { role: null, anki: null, ankiTutor: null, slots: null, exam: null, tasks: [], lessons: [], exams: [], sets: [], answers: [], settings: {} };
@@ -89,49 +93,44 @@ function lessonRow(l) {
   return `<li style="--in:80px"><div class="row">${dateBox(l.date)}<span class="main"><span class="t n">${timeOf(l)}</span><span class="s">${esc(l.place || "場所未定")}</span></span><span class="v n">${hours(l)}時間</span></div></li>`;
 }
 
-// Hours of the day on one scale (9:00 to 24:00), for open time.
-const X0 = 540, X1 = 1440, px = m => (Math.max(X0, Math.min(X1, m)) - X0) / (X1 - X0) * 100;
-const span = (a, b) => `<i style="left:${px(a)}%;width:${Math.max(1, px(b) - px(a))}%"></i>`;
-const scale = '<div class="scale" aria-hidden="true"><span></span><div>' + [9, 12, 15, 18, 21, 24].map(h => `<span class="n" style="left:${px(h * 60)}%">${h}</span>`).join("") + "</div></div>";
 function slotRow(s) {
-  return `<li style="--in:80px"><div class="row slot">${dateBox(s.date)}<span class="main"><span class="tl"><span class="t n">${timeOf(s)}</span><span class="s">${esc(s.place || "場所未定")}${s.note ? ` ･ ${esc(s.note)}` : ""}</span></span><span class="track">${span(mins(s.start), mins(s.end))}</span></span></div></li>`;
+  return `<li style="--in:80px"><div class="row">${dateBox(s.date)}<span class="main"><span class="t n">${timeOf(s)}</span><span class="s">${esc(s.place || "場所未定")}${s.note ? ` ･ ${esc(s.note)}` : ""}</span></span></div></li>`;
 }
 
-function book(s) {
-  return `<button class="book" data-act="set-open" data-id="${esc(s.id)}"><span class="cover" style="${tone(s)}">${figure(s)}<span class="u">${esc(s.unit)}</span><b class="n"><small>No.</small>${s.round}</b></span>
-    <span class="s n">${[s.range.replace("教科書 ", ""), `${s.problems.length}問`, md2(s.date)].filter(Boolean).map(x => `<span class="nb">${esc(x)}</span>`).join(" ･ ")}</span></button>`;
+function setRow(s) {
+  return `<li style="--in:80px"><button class="row" data-act="set-open" data-id="${esc(s.id)}"><span class="no n" aria-hidden="true">${s.round}</span>
+    <span class="main"><span class="t">${esc(s.unit)}</span><span class="s n">${[s.range.replace("教科書 ", ""), `${s.problems.length}問`, md2(s.date)].filter(Boolean).map(x => `<span class="nb">${esc(x)}</span>`).join(" ･ ")}</span></span>${chev}</button></li>`;
 }
-const shelf = (sets, cls = "") => sets.length ? `<div class="shelf ${cls}">${sets.map(book).join("")}</div>` : card('<p class="empty">まだ問題はありません。</p>');
-const list = (rows, empty, before = "") => card(rows.length ? `${before}<ul class="list">${rows.join("")}</ul>` : `<p class="empty">${empty}</p>`);
+const list = (rows, empty) => card(rows.length ? `<ul class="list">${rows.join("")}</ul>` : `<p class="empty">${empty}</p>`);
 
 /* ---------- pages ---------- */
 function hero() {
-  const d = S.anki, n = new Date(), date = `${n.getMonth() + 1}月${n.getDate()}日 ${W[n.getDay()]}曜日`;
-  const t = d && (d.days.find(e => e.date === d.today) || { done: 0, left: 0, rate: 0 }), ok = t?.complete, p = ok ? 1 : t?.rate || 0;
-  const cell = (k, v) => `<div><dt>${k}</dt><dd class="n">${v}</dd></div>`;
-  return `<section class="sky" style="${skyVars(p)}">${scene(p)}<div class="in">${top("今日", date)}
-    ${!d ? '<p class="count">Ankiの進み具合を読み込んでいます。</p>' : `<div class="count"><span>Anki</span><p class="n">${ok ? "<b>完了</b>" : `あと<b>${num(t.left)}</b>枚`}</p></div>
-    <dl>${ok ? cell("今日", `${num(t.done)}枚`) + cell("連続達成", `${d.streak}日`) + cell("覚えてきた枚数", num(d.cards_learned))
-    : cell("新規", num(t.left_new)) + cell("復習", num((t.left_review || 0) + (t.left_learn || 0))) + cell("締切まで", deadline(d))}</dl>
-    <button class="cover-btn" data-act="tab" data-tab="home" aria-label="宿題を開く"></button>`}</div></section>`;
+  const d = S.anki;
+  if (!d) return card('<p class="empty">Ankiの進み具合を読み込んでいます。</p>');
+  const by = Object.fromEntries(d.days.map(e => [e.date, e])), t = by[d.today] || { done: 0, left: 0, rate: 0 };
+  const ok = t.complete, rv = (t.left_review || 0) + (t.left_learn || 0);
+  const week = Array.from({ length: 7 }, (_, i) => { const x = pd(d.today); x.setDate(x.getDate() - 6 + i); return iso(x); });
+  return `<button class="card hero" data-act="tab" data-tab="home"><span class="up">${ring(ok ? 1 : t.rate, 13.5).replace("</span>", `<span class="c"><b class="n">${ok ? 100 : pct(t.rate)}<small>%</small></b></span></span>`)}
+    <span><span class="cap">Anki</span>${ok
+    ? `<span class="big">完了</span><span class="s">今日の分はおしまい。${d.streak}日連続</span>`
+    : `<span class="big n">あと${num(t.left)}<small>枚</small></span><span class="s n">新規 ${num(t.left_new)} ･ 復習 ${num(rv)}<br>締切まで ${deadline(d)}</span>`}</span></span>
+    <span class="week" aria-hidden="true">${week.map(x => `<span class="${x === d.today ? "now" : ""}"><small>${W[pd(x).getDay()]}</small>${ring(by[x]?.complete ? 1 : by[x]?.rate, 14, by[x]?.rate ? "" : "dim")}</span>`).join("")}</span></button>`;
 }
-const setSky = () => { const d = S.anki, t = d?.days.find(e => e.date === d.today), c = UI.tab === "today" ? sky(t?.complete ? 1 : t?.rate)[0] : ""; document.querySelectorAll("meta[name=theme-color]").forEach(m => { m.dataset.c ||= m.content; m.content = c || m.dataset.c; }); };
 
 function pToday() {
-  const next = freeSlots()[0], ex = S.exam, open = openTasks(), sets = setsSorted();
+  const n = new Date(), next = freeSlots()[0], ex = S.exam, open = openTasks(), sets = setsSorted();
   const left = ex ? dayDiff(ex.from, todayIso()) : null;
-  const open1 = `<button class="fact" data-act="tab" data-tab="sched" data-seg="plan"><span class="cap">空いている時間</span>${next
-    ? `<span class="big n">${rel(next.date)}</span><span class="s n">${md2(next.date)} ${timeOf(next)}<br>${esc(next.place || "場所未定")}</span><span class="track">${span(mins(next.start), mins(next.end))}</span>`
+  const open1 = `<button class="card tile" data-act="tab" data-tab="sched" data-seg="plan"><span class="cap">${app("sched", "blue")}空き時間</span>${next
+    ? `<span class="big n">${rel(next.date)}</span><span class="s n">${md2(next.date)}<br>${timeOf(next)} ${esc(next.place)}</span>`
     : '<span class="big">なし</span><span class="s">登録されると表示</span>'}</button>`;
-  const exam = `<button class="fact" data-act="tab" data-tab="sched" data-seg="exam"><span class="cap">${esc(ex?.title || "試験")}</span>${ex
-    ? `<span class="big n">${left > 0 ? `あと${left}<small>日</small>` : dayDiff(ex.to, todayIso()) >= 0 ? "試験期間" : "終了"}</span><span class="s n">${md2(ex.from)}~${md2(ex.to)}</span>${days(left)}`
+  const exam = `<button class="card tile" data-act="tab" data-tab="sched" data-seg="exam"><span class="cap">${app("flag", "red")}試験</span>${ex
+    ? `<span class="big n">${left > 0 ? `あと${left}<small>日</small>` : dayDiff(ex.to, todayIso()) >= 0 ? "試験期間" : "終了"}</span><span class="s n">${esc(ex.title)}<br>${md2(ex.from)}~${md2(ex.to)}</span>`
     : '<span class="big">未定</span><span class="s">日程が決まったら表示</span>'}</button>`;
-  return `${hero()}<div class="over"><div class="facts">${open1}${exam}</div>
-    <div class="cols split"><section>${head("Anki以外の宿題", open.length ? `<small class="n">残り${open.length}件</small>` : "")}${list(open.slice(0, 4).map(taskRow), "今はありません。")}</section>
-    <section>${head("新しい問題", sets.length > 3 ? '<button class="link" data-act="tab" data-tab="prob">すべて見る</button>' : "")}${shelf(sets.slice(0, 3), "strip")}</section></div></div>`;
+  return top("今日", `${n.getMonth() + 1}月${n.getDate()}日 ${W[n.getDay()]}曜日`) +
+    `<div class="today">${hero()}<div class="two">${open1}${exam}</div></div>
+    <div class="cols"><section>${head("Anki以外の宿題", open.length ? `<small class="n">残り${open.length}件</small>` : "")}${list(open.slice(0, 4).map(taskRow), "今はありません。")}</section>
+    <section>${head("新しい問題", sets.length > 2 ? '<button class="link" data-act="tab" data-tab="prob">すべて見る</button>' : "")}${list(sets.slice(0, 2).map(setRow), "まだ問題はありません。")}</section></div>`;
 }
-// One dot for every day left; Mondays are a little stronger, so weeks can be counted.
-const days = n => n > 0 && n <= 120 ? `<span class="days" aria-hidden="true">${Array.from({ length: n }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i); return `<i class="${d.getDay() === 1 ? "m" : ""}"></i>`; }).join("")}</span>` : "";
 
 const shift = (m, n) => { const [y, mo] = m.split("-").map(Number); const d = new Date(y, mo - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
 function monthGrid(m, cell) {
@@ -147,19 +146,19 @@ function ankiView(d) {
   const cur = d.today.slice(0, 7), first = d.tracking_since.slice(0, 7), m = UI.hwMonth || cur, sel = UI.hwDay || d.today;
   const cell = (s, i) => {
     const e = by[s], off = s > d.today || s < d.tracking_since;
-    return off ? `<span class="o fut rg"><span class="orb none"></span><em class="n">${i}</em></span>`
-      : `<button class="rg ${s === sel ? "sel" : ""} ${s === d.today ? "now" : ""}" data-act="hw-day" data-d="${s}" aria-label="${md2(s)} ${e ? pct(e.rate) : 0}%">${orb(e?.complete ? 1 : (e?.rate || 0) * .9)}<em class="n">${i}</em></button>`;
+    return off ? `<span class="o fut rg"><span class="ring" style="visibility:hidden"></span><em class="n">${i}</em></span>`
+      : `<button class="rg ${s === sel ? "sel" : ""} ${s === d.today ? "now" : ""}" data-act="hw-day" data-d="${s}" aria-label="${md2(s)} ${e ? pct(e.rate) : 0}%">${ring(e?.complete ? 1 : e?.rate, 11, e?.rate ? "" : "dim")}<em class="n">${i}</em></button>`;
   };
   const e = by[sel] || { done: 0, rate: 0 };
   const last = d.days.slice(-14), max = Math.max(10, ...last.map(x => x.done || 0));
   const learned = d.cards_learned || 0, left = d.cards_new_left || 0, per = d.new_per_day || 50;
   const t = by[d.today] || {}, fin = pd(d.today); fin.setDate(fin.getDate() + Math.ceil(left / per) - (t.complete || !t.left_new ? 0 : 1));
   const f = iso(fin), before = S.exam ? dayDiff(S.exam.from, f) : null;
-  return `<div class="cols"><div class="grid"><div class="stats"><div><b class="n">${d.streak}<small>日</small></b><span>連続達成</span></div><div><b class="n">${d.best_streak}<small>日</small></b><span>自己ベスト</span></div><div><b class="n">${pct(d.avg_rate)}<small>%</small></b><span>平均達成率</span></div></div>
+  return `<div class="cols"><div class="grid"><div class="card stats"><div><b class="n">${d.streak}<small>日</small></b><span>連続達成</span></div><div><b class="n">${d.best_streak}<small>日</small></b><span>自己ベスト</span></div><div><b class="n">${pct(d.avg_rate)}<small>%</small></b><span>平均達成率</span></div></div>
     ${card(`${monthHead(m, "hw-month", m > first, m < cur)}${monthGrid(m, cell)}<div class="detail" aria-live="polite"><span class="n">${md2(sel)}</span><span class="n">${num(e.done)}枚 ･ ${e.complete ? "完了" : `${pct(e.rate)}%${sel === d.today ? "" : e.left != null ? ` (残り${num(e.left)}枚)` : ""}`}</span></div>`)}</div>
-    <div class="grid" id="ankiR">${card(`<div class="mh"><b>毎日の枚数</b></div><div class="bars">${last.map(x => `<div><span class="n">${x.done || 0}</span><i style="${skyVars(x.complete ? 1 : (x.rate || 0) * .9)};height:${Math.round((x.done || 0) / max * 108)}px"></i><small class="n">${pd(x.date).getDate()}</small></div>`).join("")}</div>`)}
+    <div class="grid" id="ankiR">${card(`<div class="mh"><b>毎日の枚数</b></div><div class="bars">${last.map(x => `<div class="${x.complete ? "ok" : ""}"><span class="n">${x.done || 0}</span><i style="height:${Math.round((x.done || 0) / max * 96)}px"></i><small class="n">${pd(x.date).getDate()}</small></div>`).join("")}</div>`)}
     ${card(`<span class="cap">覚えてきた枚数</span><span class="big n">${num(learned)}<small>枚</small></span><div class="meter"><i style="width:${learned + left ? learned / (learned + left) * 100 : 0}%"></i></div><p class="s n" style="color:var(--ink2);font-size:14px">${d.quota ? `${md2(d.tracking_since)}から${num(d.complete_days)}日完了しています。` : left ? `新規は残り${num(left)}枚。毎日続ければ${md2(f)}に終わります${before > 0 ? ` (試験の${before}日前)` : ""}。` : "新規カードはすべて終わっています。"}</p>`, "pad")}</div></div>
-    <p class="note">太陽の高さがその日の達成率です。${d.quota ? `1日${num(d.quota)}枚で完了です。` : "その日のうちに一度でも新規と復習が0になれば完了です。"}日付は${esc(d.rollover)}に切り替わります。最終更新 ${stamp(d.updated)}</p>`;
+    <p class="note">${d.quota ? `1日${num(d.quota)}枚で完了です。` : "その日のうちに一度でも新規と復習が0になれば完了です。"}日付は${esc(d.rollover)}に切り替わります。最終更新 ${stamp(d.updated)}</p>`;
 }
 
 function pHome() {
@@ -190,7 +189,7 @@ function vPlan() {
   const on = l => !sel || l.date === sel;
   const right = sel
     ? `${head(md2(sel), '<button class="link" data-act="cal-day" data-d="">すべて表示</button>')}${list([...S.lessons.filter(on).sort(byTime).map(lessonRow), ...free.filter(on).map(slotRow)], inExam(sel) ? "試験期間です。" : "この日の予定はありません。")}`
-    : `${head("空いている時間")}${list(free.map(slotRow), "今は登録されていません。", scale)}`;
+    : `${head("空いている時間")}${list(free.map(slotRow), "今は登録されていません。")}`;
   const hist = !sel && old.length ? `${head("これまでの授業", `<small class="n">${old.length}回</small>`)}${list((UI.allPast ? old : old.slice(0, 5)).map(lessonRow))}${old.length > 5 && !UI.allPast ? '<div class="h" style="padding-top:12px"><button class="link" data-act="past-all">すべて見る</button></div>' : ""}` : "";
   return `<div class="plan"><div class="a">${cal}</div><div class="b">${right}</div><div class="c">${hist}</div></div>`;
 }
@@ -203,7 +202,7 @@ function vExam() {
     const inner = `<span class="main"><span class="t">${esc(r.s)}</span><span class="s">${esc(r.range || "範囲未定")}</span></span><span class="v n">${when}</span>`;
     return `<li>${tutor() ? `<button class="row" data-act="exam-edit" data-id="${esc(r.s)}">${inner}${chev}</button>` : `<div class="row">${inner}</div>`}</li>`;
   };
-  const box = ex ? `<span class="cap">${esc(ex.title)}</span><span class="big n">${left > 0 ? `あと${left}<small>日</small>` : dayDiff(ex.to, todayIso()) >= 0 ? "試験期間" : "終了"}</span><span class="s n">${md2(ex.from)}~${md2(ex.to)}</span>${days(left)}` : '<span class="cap">試験</span><span class="big">未定</span>';
+  const box = ex ? `<span class="cap">${esc(ex.title)}</span><span class="big n">${left > 0 ? `あと${left}<small>日</small>` : dayDiff(ex.to, todayIso()) >= 0 ? "試験期間" : "終了"}</span><span class="s n">${md2(ex.from)}~${md2(ex.to)}</span>` : '<span class="cap">試験</span><span class="big">未定</span>';
   return `<div class="cols"><section>${tutor() ? `<button class="card sum" style="width:100%" data-act="exam-period">${box}</button>` : card(box, "sum")}</section><section>${head("科目と範囲")}${list(rows.map(row))}</section></div>`;
 }
 
@@ -211,10 +210,9 @@ function vFee() {
   const g = {};
   for (const l of past()) (g[l.date.slice(0, 7)] ||= []).push(l);
   const cur = todayIso().slice(0, 7), yen = ls => ls.reduce((a, l) => a + hours(l) * rate(), 0), hr = ls => ls.reduce((a, l) => a + hours(l), 0);
-  const top1 = Math.max(1, ...Object.values(g).map(yen));
   const now = g[cur] || [], rows = Object.keys(g).sort().reverse().filter(m => m !== cur);
   return `<div class="cols"><section>${card(`<span class="cap">${+cur.slice(5)}月 (今日まで)</span><span class="big n">${num(yen(now))}<small>円</small></span><span class="s n" style="color:var(--ink2)">${now.length}回 ･ ${hr(now)}時間</span>`, "sum")}</section>
-    <section>${head("これまで")}${list(rows.map(m => `<li><div class="row"><span class="main"><span class="t n">${m.slice(0, 4)}年${+m.slice(5)}月</span><span class="s n">${g[m].length}回 ･ ${hr(g[m])}時間</span><span class="track fee">${`<i class="on" style="left:0;width:${yen(g[m]) / top1 * 100}%"></i>`}</span></span><span class="t n">${num(yen(g[m]))}円</span></div></li>`), "まだありません。")}
+    <section>${head("これまで")}${list(rows.map(m => `<li><div class="row"><span class="main"><span class="t n">${m.slice(0, 4)}年${+m.slice(5)}月</span><span class="s n">${g[m].length}回 ･ ${hr(g[m])}時間</span></span><span class="t n">${num(yen(g[m]))}円</span></div></li>`), "まだありません。")}
     <p class="note n">終わった授業を時給${num(rate())}円で計算しています。授業の時間は、授業OKカレンダーに登録した終わった予定から読んでいます。この画面は${TUTOR}のリンクだけに表示されます。</p></section></div>`;
 }
 
@@ -223,21 +221,21 @@ function pProb() {
   const by = {};
   for (const s of setsSorted()) (by[`${s.subject}`] ||= []).push(s);
   const keys = SUBJECTS.filter(k => by[k]);
-  return top("問題") + `<div>${keys.length ? keys.map(k => head(k, `<small class="n">${by[k].length}回分</small>`) + shelf(by[k])).join("") : card('<p class="empty">まだ問題はありません。</p>')}</div>`;
+  return top("問題") + `<div class="read">${keys.length ? keys.map(k => head(k, `<small class="n">${by[k].length}回分</small>`) + list(by[k].map(setRow))).join("") : card('<p class="empty">まだ問題はありません。</p>')}</div>`;
 }
 
 function vSet() {
   const s = S.sets.find(x => x.id === UI.set);
   if (!s) return top("問題");
   const back = `<button class="back" data-act="back">${chev}問題</button>`;
-  const h = `<div class="banner" style="${tone(s)}">${figure(s)}${back}${top(esc(s.unit), `${esc(s.subject)} No.${s.round}`)}<p class="sub n">${esc([s.range, `全${s.problems.length}問`, md2(s.date)].filter(Boolean).join(" ･ "))}</p></div>`;
+  const h = `${back}${top(esc(s.unit), `${esc(s.subject)} No.${s.round}`)}<p class="sub n">${esc([s.range, `全${s.problems.length}問`, md2(s.date)].filter(Boolean).join(" ･ "))}</p>`;
   if (!globalThis.katex) {
     loadKatex().then(render, () => { UI.katexFail = true; render(); });
     return h + card(`<p class="empty">${UI.katexFail ? "数式を読み込めませんでした。通信を確認して、開き直してください。" : "読み込んでいます。"}</p>`);
   }
   const a = tutor() && S.answers.find(x => x.id === s.id)?.problems;
   const show = a && UI.answers;
-  return `${h}<div class="read">${a ? `<div class="seg"><button data-act="ans" data-v="" aria-pressed="${!show}">問題だけ</button><button data-act="ans" data-v="1" aria-pressed="${!!show}">解答付き</button></div>` : ""}
+  return `<div class="read">${h}${a ? `<div class="seg"><button data-act="ans" data-v="" aria-pressed="${!show}">問題だけ</button><button data-act="ans" data-v="1" aria-pressed="${!!show}">解答付き</button></div>` : ""}
     ${s.problems.map(p => { const x = show && a[p.no]; return `<article class="card prob"><h3 class="n">問${p.no}</h3><div class="md">${md(p.question)}</div>${x
     ? `<div class="ans"><p class="cap">解答</p><div class="md">${md(x.solution)}</div><div class="fin"><p class="cap">答</p><div class="md">${md(x.answer)}</div></div>${x.note ? `<div class="fin"><p class="cap">注意</p><div class="md">${md(x.note)}</div></div>` : ""}</div>` : ""}</article>`; }).join("")}</div>`;
 }
@@ -247,10 +245,12 @@ const TABS = [["today", "今日", pToday], ["home", "宿題", pHome], ["sched", 
 function render() {
   cancelAnimationFrame(frame);
   if (!S.role) return;
-  $("#nav").innerHTML = `${TABS.map(([k, l]) => `<button data-act="tab" data-tab="${k}" ${UI.tab === k ? 'aria-current="page"' : ""}>${ic(k)}<span>${l}</span></button>`).join("")}`;
+  $("#nav").innerHTML = `<span class="brand">Tutoring</span>${TABS.map(([k, l]) => `<button data-act="tab" data-tab="${k}" ${UI.tab === k ? 'aria-current="page"' : ""}>${ic(k)}<span>${l}</span></button>`).join("")}`;
   $("#nav").hidden = false;
   const f = document.activeElement?.closest?.("#app [data-act]"), again = f && `[data-act="${f.dataset.act}"]${["id", "d", "seg", "n", "v"].map(k => f.dataset[k] == null ? "" : `[data-${k}="${CSS.escape(f.dataset[k])}"]`).join("")}`;
-  document.body.dataset.tab = UI.tab === "prob" && UI.set ? "set" : UI.tab; setSky();
+  document.body.dataset.tab = UI.tab;
+  const wash = getComputedStyle(document.body).getPropertyValue("--wash");
+  document.querySelectorAll("meta[name=theme-color]").forEach(m => { m.content = wash; });
   $("#app").innerHTML = TABS.find(t => t[0] === UI.tab)[2]();
   if (again) $(`#app ${again}`)?.focus({ preventScroll: true });
 }
