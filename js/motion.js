@@ -1,6 +1,6 @@
 // Movement. Pages are drawn again as whole HTML, so everything here works from remembered values: a number, tube or ring
 // moves from what it last showed to what it shows now, and a running movement carries on after the page is drawn again.
-import { glass } from "./glass.js";
+import { glass, cling, grip, lap } from "./glass.js";
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const SPRING = "cubic-bezier(.22,1.25,.36,1)", OUT = "cubic-bezier(.16,1,.3,1)";
@@ -15,21 +15,72 @@ const play = (el, frames, opt, at = 0) => {
 };
 const easeOut = t => 1 - (1 - t) ** 4;
 
-// kind: "tab" rises, "in" comes from the right, "back" from the left
-export function arrive(kind) { enter = still.matches ? null : { kind, t: performance.now() }; }
+// kind: "tab" rises, "in" comes from the right, "back" from the left, "open" grows out of the tapped card, "shut" returns to it
+export function arrive(kind, from = null) { enter = still.matches ? null : { kind, from, t: performance.now() }; }
 
+// Where a card is on the screen now, for "open".
+export function placeOf(el) {
+  const box = (el.closest(".row") || el).getBoundingClientRect(), t = el.querySelector(".t"), r = t?.getBoundingClientRect();
+  return { x: box.left, y: box.top, w: box.width, h: box.height, r: el.matches(".row") ? 24 : 30,
+    title: r && { x: r.left, y: r.top, size: parseFloat(getComputedStyle(t).fontSize) } };
+}
+
+// A sheet of glass between the card's place and the whole screen.
+function spread(at, a, open) {
+  const e = Object.assign(document.createElement("div"), { className: "card ghost" }), y0 = scrollY;
+  e.setAttribute("aria-hidden", "true"); app.append(e);
+  const small = { left: `${a.x}px`, top: `${a.y + y0}px`, width: `${a.w}px`, height: `${a.h}px`, borderRadius: `${a.r}px` };
+  const large = { left: "0px", top: `${y0}px`, width: `${document.documentElement.clientWidth}px`, height: `${innerHeight}px`, borderRadius: "46px" };
+  const ms = open ? 640 : 520, opt = { duration: ms, easing: open ? "cubic-bezier(.3,1.12,.4,1)" : OUT, fill: "both" };
+  play(e, open ? [small, large] : [large, small], opt, at);
+  play(e, open ? [{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { ...opt, easing: "linear" }, at)
+    .onfinish = () => { e.remove(); glass(); };
+}
+
+const rising = ".top,.h,.card:not(.ghost),.sub,.back,.quiet,.fbar";
 function arriving(now) {
   if (!enter) return;
   const at = now - enter.t;
-  if (at > 1100) { enter = null; return; }
-  const from = { tab: "translateY(34px) scale(.97)", in: "translateX(46px)", back: "translateX(-46px)" }[enter.kind];
+  if (at > 1200) { enter = null; return; }
+  let { kind, from } = enter;
+  if (kind === "shut") { const el = from && app.querySelector(from); if (el) from = placeOf(el); else kind = "back"; }
+  const open = kind === "open", shut = kind === "shut";
+  const start = { tab: "translateY(34px) scale(.97)", in: "translateX(46px)", back: "translateX(-46px)", open: "translateY(26px) scale(.96)", shut: "scale(.965)" }[kind];
   let i = 0;
-  for (const el of app.querySelectorAll(".top,.h,.card,.sub,.back,.quiet")) {
+  for (const el of app.querySelectorAll(rising)) {
     if (el.getBoundingClientRect().top > innerHeight) break;
-    play(el, [{ opacity: 0, transform: from }, { opacity: 1, transform: "none" }], { duration: 620, delay: Math.min(i++, 9) * 42, easing: OUT }, at).onfinish = () => glass();
+    if (open && from.title && el.matches(".top")) continue;
+    play(el, [{ opacity: 0, transform: start }, { opacity: 1, transform: "none" }],
+      { duration: shut ? 460 : 620, delay: (open ? 230 : 0) + (shut ? 0 : Math.min(i++, 9) * 42), easing: OUT }, at).onfinish = () => glass();
   }
-  glass(1100 - at);
+  if (open || shut) spread(at, from, open);
+  if (open && from.title) {   // the row's title becomes the heading
+    const h = app.querySelector("h1"), r = h.getBoundingClientRect(), z = from.title.size / parseFloat(getComputedStyle(h).fontSize);
+    h.style.transformOrigin = "0 0";
+    play(h, [{ transform: `translate(${from.title.x - r.left}px,${from.title.y - r.top}px) scale(${z})` }, { transform: "none" }], { duration: 620, easing: OUT }, at);
+    const up = h.previousElementSibling;
+    if (up) play(up, [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 300 }, at);
+  }
+  glass(1200 - at);
+  if (!at || at < 60) cling(kind === "tab" ? 980 : 760);
 }
+
+// Everything is done for today: the number runs out, light goes once around the glass, then the word.
+export function celebrate(before) {
+  const word = app.querySelector(".hero .huge.word");
+  if (!word || still.matches) return;
+  lap(".hero", 760, 1900);
+  word.innerHTML = [...word.textContent].map(c => `<span>${c}</span>`).join("");
+  [...word.children].forEach((c, i) => play(c, [{ opacity: 0, transform: "translateY(.32em) scale(.86)", filter: "blur(10px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { duration: 760, delay: 980 + i * 130, easing: OUT }));
+  if (before > 0) {
+    const n = Object.assign(document.createElement("span"), { className: "huge n was", textContent: before });
+    n.setAttribute("aria-hidden", "true"); word.after(n);
+    const t0 = performance.now(), run = () => { const t = Math.min(1, (performance.now() - t0) / 820); n.textContent = Math.round(before * (1 - easeOut(t))); if (t < 1) requestAnimationFrame(run); };
+    run();
+    play(n, [{ opacity: 1 }, { opacity: 1, offset: .74 }, { opacity: 0, filter: "blur(8px)" }], { duration: 1060, fill: "both" }).onfinish = () => n.remove();
+  }
+}
+export const lastShown = k => seen.get(k)?.to;
 
 function count(now) {
   counting = 0;
@@ -90,5 +141,6 @@ export function shut(dialog) {
   a.onfinish = () => { dialog.close(); a.cancel(); };
 }
 
-// Cards give a little under the finger; the glass has to follow them.
-for (const t of ["pointerdown", "pointerup", "pointercancel"]) app.addEventListener(t, e => { if (e.target.closest("button.card,.hero")) glass(500); }, { passive: true });
+// Cards give a little under the finger and draw their neighbours in; the glass has to follow them.
+app.addEventListener("pointerdown", e => { const c = e.target.closest("button.card,.hero"); if (c && !e.target.closest(".ext")) grip(c); }, { passive: true });
+for (const t of ["pointerup", "pointercancel"]) addEventListener(t, () => grip(null), { passive: true });

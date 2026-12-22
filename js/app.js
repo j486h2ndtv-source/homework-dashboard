@@ -1,7 +1,10 @@
 import { connect } from "./store.js";
 import { md, loadKatex } from "./md.js";
 import { glass } from "./glass.js";
-import { arrive, settle, pop, moveBead, shut } from "./motion.js";
+import { arrive, placeOf, settle, celebrate, lastShown, pop, moveBead, shut } from "./motion.js";
+import { deck, turnBy, relay } from "./deck.js";
+import { memo } from "./memo.js";
+import { canTilt, askTilt } from "./tilt.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -29,6 +32,7 @@ const P = {
   home: '<circle cx="12" cy="12" r="8.5"/><path d="m8.4 12.3 2.5 2.5 4.8-5.2"/>',
   sched: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.4V12l3.2 2"/>',
   prob: '<path d="M6.8 3.8h7.4L19 8.6v9.6a2.4 2.4 0 0 1-2.4 2.4H7.4A2.4 2.4 0 0 1 5 18.2V5.6a1.8 1.8 0 0 1 1.8-1.8Z"/><path d="M14 4v5h5M8.7 13h6.6M8.7 16.5h4.2"/>',
+  one: '<rect x="6.5" y="4" width="11" height="16" rx="3"/><path d="M3 7.5v9M21 7.5v9"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', out: '<path d="M8 16 16.5 7.5M9 7h8v8"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', check: '<path d="m5.5 12.5 4.3 4.3 8.7-9.6"/>',
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
@@ -48,7 +52,7 @@ const segs = (key, items, i) => `<div class="seg" data-k="seg:${key}" data-v="${
 
 /* ---------- state ---------- */
 const S = { role: null, anki: null, ankiTutor: null, slots: null, exam: null, tasks: [], lessons: [], exams: [], sets: [], answers: [], settings: {} };
-const UI = { tab: "today", seg: "plan", set: null, who: false, answers: true, hwMonth: null, hwDay: null, calMonth: null, calDay: null };
+const UI = { tab: "today", seg: "plan", set: null, focus: null, bare: new Set(), who: false, answers: true, hwMonth: null, hwDay: null, calMonth: null, calDay: null };
 let store = null, frame = 0;
 const tutor = () => S.role === "tutor";
 const todayIso = () => iso(new Date());
@@ -129,7 +133,8 @@ function pToday() {
   return top("今日", `${n.getMonth() + 1}月${n.getDate()}日 ${W[n.getDay()]}曜日`) +
     `<div class="today">${hero()}${exam}</div>
     <div class="cols"><section>${head("Anki以外の宿題", open.length ? `<small class="n">残り${open.length}件</small>` : "")}${list(open.slice(0, 4).map(taskRow), "今はありません。")}</section>
-    <section>${head("新しい問題", sets.length > 2 ? '<button class="link" data-act="tab" data-tab="prob">すべて見る</button>' : "")}${list(sets.slice(0, 2).map(setRow), "まだ問題はありません。")}</section></div>`;
+    <section>${head("新しい問題", sets.length > 2 ? '<button class="link" data-act="tab" data-tab="prob">すべて見る</button>' : "")}${list(sets.slice(0, 2).map(setRow), "まだ問題はありません。")}</section></div>
+    ${canTilt() ? '<p class="quiet"><button data-act="tilt">傾けて光を動かす</button></p>' : ""}`;
 }
 
 const shift = (m, n) => { const [y, mo] = m.split("-").map(Number); const d = new Date(y, mo - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
@@ -202,7 +207,7 @@ function vExam() {
     const inner = `<span class="main"><span class="t">${esc(r.s)}</span><span class="s">${esc(r.range || "範囲未定")}</span></span><span class="v n">${when}</span>`;
     return `<li>${tutor() ? `<button class="row" data-act="exam-edit" data-id="${esc(r.s)}">${inner}${chev}</button>` : `<div class="row">${inner}</div>`}</li>`;
   };
-  const box = ex ? `<span class="cap">${esc(ex.title)}</span><span class="big n">${left > 0 ? `あと${left}<small>日</small>` : dayDiff(ex.to, todayIso()) >= 0 ? "試験期間" : "終了"}</span><span class="s n">${md2(ex.from)}~${md2(ex.to)}</span>` : '<span class="cap">試験</span><span class="big">未定</span>';
+  const box = ex ? `<span class="cap">${esc(ex.title)}</span><span class="big n">${left > 0 ? `<i>あと</i>${left}<small>日</small>` : dayDiff(ex.to, todayIso()) >= 0 ? "試験期間" : "終了"}</span><span class="s n">${md2(ex.from)}~${md2(ex.to)}</span>` : '<span class="cap">試験</span><span class="big">未定</span>';
   return `<div class="cols"><section>${tutor() ? `<button class="card sum" style="width:100%" data-act="exam-period">${box}</button>` : card(box, "sum")}</section><section>${head("科目と範囲")}${list(rows.map(row))}</section></div>`;
 }
 
@@ -224,24 +229,43 @@ function pProb() {
   return top("問題") + `<div class="read">${keys.length ? keys.map(k => head(k, `<small class="n">${by[k].length}回分</small>`) + list(by[k].map(setRow))).join("") : card('<p class="empty">まだ問題はありません。</p>')}</div>`;
 }
 
+const answer = x => `<div class="ans"><p class="cap">解答</p><div class="md">${md(x.solution)}</div><div class="fin"><p class="cap">答</p><div class="md">${md(x.answer)}</div></div>${x.note ? `<div class="fin"><p class="cap">注意</p><div class="md">${md(x.note)}</div></div>` : ""}</div>`;
+
+// One problem fills the screen. Answers stay closed until asked for, so the screen can be shown in a lesson.
+function vFocus(s, a) {
+  const n = s.problems.length;
+  UI.focus = Math.max(0, Math.min(n - 1, UI.focus));
+  return `<div class="one"><header class="top"><button class="round" data-act="unfocus" aria-label="一覧に戻る">${ic("x")}</button><h1 tabindex="-1">${esc(s.unit)}</h1><span></span></header>
+    <div class="deck">${s.problems.map(p => { const x = a && a[p.no], on = UI.bare.has(p.no); return `<div class="slide"><article class="card prob"><h2 class="n">問${p.no}</h2><div class="md">${md(p.question)}</div>${x
+    ? `<div class="more" ${on ? "" : "hidden"}>${answer(x)}</div><p class="act"><button class="ext" data-act="bare" data-n="${p.no}" aria-expanded="${on}">${on ? "解答を閉じる" : "解答を見る"}</button></p>` : ""}</article></div>`; }).join("")}</div>
+    <div class="fbar"><button data-act="turn" data-n="-1" aria-label="前の問題" ${UI.focus ? "" : "disabled"}>${chevL}</button><span class="n" aria-live="polite"><b>${UI.focus + 1}</b> / ${n}</span><button data-act="turn" data-n="1" aria-label="次の問題" ${UI.focus < n - 1 ? "" : "disabled"}>${chev}</button></div></div>`;
+}
+function turned(i) {
+  UI.focus = i; history.replaceState(view(), "");
+  const [a, b] = document.querySelectorAll(".fbar button"), n = $(".deck").children.length;
+  $(".fbar b").textContent = i + 1; a.disabled = !i; b.disabled = i === n - 1;
+}
+
 function vSet() {
   const s = S.sets.find(x => x.id === UI.set);
   if (!s) return top("問題");
   const back = `<button class="back" data-act="back">${chev}問題</button>`;
   const h = `${back}${top(esc(s.unit), `${esc(s.subject)} No.${s.round}`)}<p class="sub n">${esc([s.range, `全${s.problems.length}問`, md2(s.date)].filter(Boolean).join(" ･ "))}</p>`;
+  const one = `<p class="act"><button class="ext" data-act="focus" data-n="0">${ic("one")}1問ずつ見る</button></p>`;
   if (!globalThis.katex) {
     loadKatex().then(render, () => { UI.katexFail = true; render(); });
     return h + card(`<p class="empty">${UI.katexFail ? "数式を読み込めませんでした。通信を確認して、開き直してください。" : "読み込んでいます。"}</p>`);
   }
   const a = tutor() && S.answers.find(x => x.id === s.id)?.problems;
+  if (UI.focus != null) return vFocus(s, a);
   const show = a && UI.answers;
-  return `<div class="read">${h}${a ? segs("ans", [['data-act="ans" data-v=""', "問題だけ"], ['data-act="ans" data-v="1"', "解答付き"]], +!!show) : ""}
-    ${s.problems.map(p => { const x = show && a[p.no]; return `<article class="card prob"><h3 class="n">問${p.no}</h3><div class="md">${md(p.question)}</div>${x
-    ? `<div class="ans"><p class="cap">解答</p><div class="md">${md(x.solution)}</div><div class="fin"><p class="cap">答</p><div class="md">${md(x.answer)}</div></div>${x.note ? `<div class="fin"><p class="cap">注意</p><div class="md">${md(x.note)}</div></div>` : ""}</div>` : ""}</article>`; }).join("")}</div>`;
+  return `<div class="read">${h}${one}${a ? segs("ans", [['data-act="ans" data-v=""', "問題だけ"], ['data-act="ans" data-v="1"', "解答付き"]], +!!show) : ""}
+    ${s.problems.map(p => { const x = show && a[p.no]; return `<article class="card prob"><h3 class="n">問${p.no}<button class="mini" data-act="focus" data-n="${s.problems.indexOf(p)}" aria-label="問${p.no}だけを大きく表示">${ic("one")}</button></h3><div class="md">${md(p.question)}</div>${x ? answer(x) : ""}</article>`; }).join("")}</div>`;
 }
 
 /* ---------- render ---------- */
 const TABS = [["today", "今日", pToday], ["home", "宿題", pHome], ["sched", "日程", pSched], ["prob", "問題", pProb]];
+let nextScroll = null, party = null;
 function render() {
   cancelAnimationFrame(frame);
   if (!S.role) return;
@@ -254,18 +278,44 @@ function render() {
   moveBead(nav, TABS.findIndex(t => t[0] === UI.tab));
   const f = document.activeElement?.closest?.("#app [data-act]"), again = f && `[data-act="${f.dataset.act}"]${["id", "d", "seg", "n", "v"].map(k => f.dataset[k] == null ? "" : `[data-${k}="${CSS.escape(f.dataset[k])}"]`).join("")}`;
   document.body.dataset.tab = UI.tab;
+  document.body.classList.toggle("focus", UI.focus != null);
   $("#app").innerHTML = TABS.find(t => t[0] === UI.tab)[2]();
   if (again) $(`#app ${again}`)?.focus({ preventScroll: true });
+  if (nextScroll != null) { scrollTo(0, nextScroll); nextScroll = null; }
+  if ($(".deck")) deck($(".deck"), UI.focus, turned);
+  finished();
   glass(); settle();
+  if (party != null) { celebrate(party); party = null; }
+}
+// The first time a finished day is shown on this device.
+function finished() {
+  const d = S.anki, before = lastShown("left");
+  if (!d || !$(".hero .word") || memo.get("done") === d.today) return;
+  memo.set("done", d.today); party = before || 0;
 }
 const later = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(render); };
-function go(patch, push = true, kind = "tab") {
-  Object.assign(UI, patch); arrive(kind);
-  const st = { tab: UI.tab, seg: UI.seg, set: UI.set, who: UI.who };
-  push ? history.pushState(st, "") : history.replaceState(st, "");
-  render(); scrollTo(0, 0); $("h1")?.focus({ preventScroll: true });
+const view = () => ({ tab: UI.tab, seg: UI.seg, set: UI.set, focus: UI.focus, who: UI.who });
+const scrolls = new Map(), spot = v => [v.tab, v.set, v.focus != null, v.who].join();
+history.scrollRestoration = "manual";
+function go(patch, push = true, kind = "tab", from = null) {
+  scrolls.set(spot(UI), scrollY);
+  Object.assign(UI, patch); arrive(kind, from);
+  push ? history.pushState(view(), "") : history.replaceState(view(), "");
+  nextScroll = kind === "shut" ? scrolls.get(spot(UI)) || 0 : 0;
+  render(); $("h1")?.focus({ preventScroll: true });
 }
-addEventListener("popstate", e => { $("#sheet").close(); if (e.state) { arrive(e.state.set || e.state.who ? "in" : "back"); Object.assign(UI, e.state); render(); } });
+// The card a page was opened from, to return to.
+const door = v => v.focus != null ? `.prob [data-act="focus"][data-n="${v.focus}"]` : v.set ? `[data-act="set-open"][data-id="${CSS.escape(v.set)}"]` : v.who ? '[data-act="who"]' : null;
+addEventListener("popstate", e => {
+  $("#sheet").close();
+  if (!e.state) return;
+  const was = view(), deeper = [e.state.set, e.state.focus != null, e.state.who].filter(Boolean).length > [was.set, was.focus != null, was.who].filter(Boolean).length;
+  scrolls.set(spot(was), scrollY); Object.assign(UI, e.state);
+  nextScroll = scrolls.get(spot(UI)) || 0;
+  // The browser may already have shown its own movement (swiping back).
+  if (!e.hasUAVisualTransition) arrive(deeper ? "in" : door(was) ? "shut" : "tab", door(was));
+  render();
+});
 
 function gate(title, text) { $("#nav").hidden = true; $("#app").innerHTML = `<div class="gate"><b>${title}</b><p>${text}</p></div>`; glass(); }
 let toastT;
@@ -307,17 +357,27 @@ function periodSheet() {
 }
 /* ---------- actions ---------- */
 const ACT = {
-  tab: d => go({ tab: d.tab, set: null, who: false, hwDay: null, hwMonth: null, seg: d.seg || UI.seg }),
+  tab: (d, b) => { const c = b.closest("#app .card"); go({ tab: d.tab, set: null, focus: null, who: false, hwDay: null, hwMonth: null, seg: d.seg || UI.seg }, true, c ? "open" : "tab", c && placeOf(c)); },
   seg: d => { UI.seg = d.seg; go({}, false); },
-  "set-open": d => go({ tab: "prob", set: d.id }, true, "in"),
-  back: () => go({ set: null }, true, "back"),
+  "set-open": (d, b) => go({ tab: "prob", set: d.id, focus: null }, true, "open", placeOf(b)),
+  back: () => go({ set: null }, true, "shut", door(UI)),
+  focus: (d, b) => { UI.bare.clear(); go({ focus: +d.n }, true, "open", { ...placeOf(b.closest(".card") || b), title: null }); },
+  unfocus: () => go({ focus: null }, true, "shut", door(UI)),
+  turn: d => turnBy(+d.n),
+  bare: (d, b) => {
+    const m = b.closest(".card").querySelector(".more"), on = m.hidden;
+    m.hidden = !on; UI.bare[on ? "add" : "delete"](+d.n); b.textContent = on ? "解答を閉じる" : "解答を見る"; b.setAttribute("aria-expanded", on);
+    relay();
+    if (on) m.animate([{ opacity: 0 }, { opacity: 1 }], 300);
+  },
+  tilt: async () => { toast(await askTilt() ? "傾けると、ふちの光が動きます" : "許可されませんでした"); render(); },
   ans: d => { UI.answers = !!d.v; render(); },
   "hw-day": d => { UI.hwDay = d.d; render(); pop($(".cal .sel")); },
   "hw-month": d => { UI.hwMonth = shift(UI.hwMonth || S.anki.today.slice(0, 7), +d.n); render(); },
   "cal-day": d => { UI.calDay = d.d === UI.calDay ? null : d.d || null; render(); pop($(".cal .sel")); },
   "cal-month": d => { UI.calMonth = shift(UI.calMonth || todayIso().slice(0, 7), +d.n); UI.calDay = null; render(); },
   "past-all": () => { UI.allPast = true; render(); },
-  who: d => go({ who: !!d.v, hwDay: null, hwMonth: null }, true, d.v ? "in" : "back"),
+  who: (d, b) => go({ who: !!d.v, hwDay: null, hwMonth: null }, true, d.v ? "open" : "shut", d.v ? placeOf(b) : door(UI)),
   close: () => shut($("#sheet")),
   del: async (_, b) => {
     if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "もう一度押すと消えます"; return; }
@@ -346,7 +406,7 @@ document.addEventListener("submit", async e => {
 });
 
 /* ---------- start ---------- */
-history.replaceState({ tab: UI.tab, seg: UI.seg, set: null, who: false }, "");
+history.replaceState(view(), "");
 connect(patch => {
   if (patch.error) { console.error(patch.error); return toast("最新の情報を読み込めませんでした"); }
   if (!S.role && patch.role) arrive("tab");
@@ -358,5 +418,10 @@ connect(patch => {
   else gate("読み込めませんでした", "通信を確認して、もう一度開いてください。");
 });
 addEventListener("resize", () => { if (!$("#nav").hidden) moveBead($("#nav"), TABS.findIndex(t => t[0] === UI.tab)); });
-setInterval(() => { if (!document.hidden && !$("#sheet").open) later(); }, 60000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) later(); });
+setInterval(() => { if (!document.hidden && !$("#sheet").open && UI.focus == null) later(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && UI.focus == null) later(); });
+addEventListener("keydown", e => {
+  if (UI.focus == null) return;
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); turnBy(e.key === "ArrowRight" ? 1 : -1); }
+  if (e.key === "Escape") ACT.unfocus();
+});
