@@ -193,7 +193,7 @@ button.row:active .no{transform:scale(.9)}
 .date b{display:block;font:600 22px/1.1 var(--disp)}
 .date span{font:500 12px/1.3 var(--sans);color:var(--ink2)}
 .cols{display:grid;gap:14px 20px}.cols>section+section{margin-top:-14px}
-.nb{white-space:nowrap}
+.nb,.join{white-space:nowrap}.join>.katex{white-space:normal}
 
 /* problems */
 .back{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:var(--tint);font-size:17px}
@@ -227,14 +227,14 @@ body.focus .nav{transform:translate(-50%,140px);opacity:0;visibility:hidden}
 .one{max-width:860px;margin:0 auto}
 .one .top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;min-height:0;padding:0 0 14px}
 .one h1{font:600 16px/1.4 var(--sans);letter-spacing:.01em;text-align:center}
-.deck{position:relative;touch-action:pan-y;min-height:calc(100dvh - 190px)}
+.deck{position:relative;overflow-y:clip;touch-action:pan-y;min-height:calc(100dvh - 190px)}
 .slide{position:absolute;inset:0 0 auto;will-change:transform}
 .slide .prob{display:flex;flex-direction:column;min-height:calc(100dvh - 190px);padding:28px 26px 26px}
-.slide h2{margin-bottom:18px;font:300 46px/1 var(--disp);letter-spacing:.01em}
+.slide h2{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;font:300 46px/1 var(--disp);letter-spacing:.01em}
 .slide .md{font-size:clamp(19px,5vw,25px);line-height:1.9}
 .slide .md .tw{font-size:.82em}
 .slide .ans .md{font-size:clamp(17px,4.4vw,20px)}
-.slide .act{margin:auto 0 0;padding-top:24px}.slide .act .ext{padding:0 20px}
+.slide h2 .ext{padding:0 18px}
 .fbar{position:fixed;z-index:21;left:50%;bottom:calc(14px + env(safe-area-inset-bottom)*.6);margin-left:-105px;width:210px;display:flex;align-items:center;justify-content:space-between;padding:5px;border-radius:999px;
   background:var(--glass);-webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%);box-shadow:var(--edge),var(--float);font:500 16px/1 var(--sans);color:var(--ink2)}
 .fbar b{font:600 20px/1 var(--disp);color:var(--ink)}
@@ -242,6 +242,7 @@ body.focus .nav{transform:translate(-50%,140px);opacity:0;visibility:hidden}
 .fbar button:active{transform:scale(.9)}
 .fbar button:disabled{opacity:.35;cursor:default}
 .fbar .chev{color:inherit;opacity:1}
+.fbar .shut,.fbar .full,.full{display:none}
 
 /* the sheet of glass a page grows out of, and the wait before the first page */
 .ghost{position:absolute;z-index:-1;pointer-events:none}
@@ -310,6 +311,27 @@ dialog[open]::backdrop{animation:fade .3s}
   body.focus .page{padding-top:28px}body.focus .nav{transform:translate(-50%,-90px)}
   .huge.was{left:32px;top:52px}.wait .hero{min-height:410px}
   .read{max-width:780px}
+  .tools{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:18px}.tools>*{margin:0}.tools .seg{width:300px}
+}
+/* a Mac window: the problem stays on the left while its answer is read on the right */
+@media (min-width:1000px){
+  .page:has(.wide,.one){max-width:1480px}
+  .read.wide,.one{max-width:none}
+  .tools .full{display:inline-flex;gap:7px;padding:0 18px 0 14px;margin-right:auto}
+  .prob.two{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:0 44px;align-items:start;overflow:clip}
+  .two .q{position:sticky;top:32px}
+  .read .two .q{top:92px}
+  .two .ans{align-self:stretch;margin:0;padding:2px 0 0 44px;border-top:0;border-left:.5px solid var(--sep)}
+  .read .two .md{font-size:18px}.read .two .ans .md{font-size:17px}
+  /* no header here: the way back sits in the bar, and the bar sits under the problem, clear of the answer */
+  body.focus .page{padding:16px 20px}
+  .one .top{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.one .top button{display:none}
+  .deck,.slide .prob{min-height:calc(100dvh - 32px)}
+  .slide .q{padding-bottom:70px}
+  .fbar{left:max(48px,50% - 692px);bottom:36px;margin:0;width:auto;gap:4px}.fbar .n{min-width:78px;text-align:center}
+  .fbar .shut,.fbar .full{display:grid}
+  .slide .prob{padding:34px 40px 36px}
+  .slide .two .q>.md{font-size:22px}.slide .two .ans .md{font-size:18px;line-height:1.8}
 }
 @media (prefers-reduced-motion:reduce){*,::backdrop{animation:none!important;transition:none!important}}
 @media print{.nav,.back,.seg{display:none}body{padding:0;background:#fff}.card{box-shadow:none}.prob{break-inside:avoid}}

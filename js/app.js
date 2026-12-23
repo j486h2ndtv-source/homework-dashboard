@@ -31,6 +31,7 @@ const P = {
   home: '<circle cx="12" cy="12" r="8.5"/><path d="m8.4 12.3 2.5 2.5 4.8-5.2"/>',
   sched: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.4V12l3.2 2"/>',
   prob: '<path d="M6.8 3.8h7.4L19 8.6v9.6a2.4 2.4 0 0 1-2.4 2.4H7.4A2.4 2.4 0 0 1 5 18.2V5.6a1.8 1.8 0 0 1 1.8-1.8Z"/><path d="M14 4v5h5M8.7 13h6.6M8.7 16.5h4.2"/>',
+  full: '<path d="M14.5 4H20v5.5M20 4l-6 6M9.5 20H4v-5.5M4 20l6-6"/>',
   one: '<rect x="6.5" y="4" width="11" height="16" rx="3"/><path d="M3 7.5v9M21 7.5v9"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', out: '<path d="M8 16 16.5 7.5M9 7h8v8"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', check: '<path d="m5.5 12.5 4.3 4.3 8.7-9.6"/>',
 };
@@ -51,7 +52,7 @@ const segs = (key, items, i) => `<div class="seg" data-k="seg:${key}" data-v="${
 
 /* ---------- state ---------- */
 const S = { role: null, anki: null, ankiTutor: null, slots: null, exam: null, tasks: [], lessons: [], exams: [], sets: [], answers: [], settings: {} };
-const UI = { tab: "today", seg: "plan", set: null, focus: null, bare: new Set(), who: false, answers: true, hwMonth: null, hwDay: null, calMonth: null, calDay: null };
+const UI = { tab: "today", seg: "plan", set: null, focus: null, who: false, answers: true, hwMonth: null, hwDay: null, calMonth: null, calDay: null };
 let store = null, frame = 0;
 const tutor = () => S.role === "tutor";
 const todayIso = () => iso(new Date());
@@ -227,20 +228,26 @@ function pProb() {
   return top("問題") + `<div class="read">${keys.length ? keys.map(k => head(k, `<small class="n">${by[k].length}回分</small>`) + list(by[k].map(setRow))).join("") : card('<p class="empty">まだ問題はありません。</p>')}</div>`;
 }
 
-const answer = x => `<div class="ans"><p class="cap">解答</p><div class="md">${md(x.solution)}</div><div class="fin"><p class="cap">答</p><div class="md">${md(x.answer)}</div></div>${x.note ? `<div class="fin"><p class="cap">注意</p><div class="md">${md(x.note)}</div></div>` : ""}</div>`;
+const answer = (x, on = true) => `<div class="ans" ${on ? "" : "hidden"}><p class="cap">解答</p><div class="md">${md(x.solution)}</div><div class="fin"><p class="cap">答</p><div class="md">${md(x.answer)}</div></div>${x.note ? `<div class="fin"><p class="cap">注意</p><div class="md">${md(x.note)}</div></div>` : ""}</div>`;
 
-// One problem fills the screen. Answers stay closed until asked for, so the screen can be shown in a lesson.
+// Full screen hides the browser's own bars too. iPhone does not offer it, so no button there.
+const fullLabel = () => document.fullscreenElement ? "全画面をやめる" : "全画面";
+const fullBtn = cls => document.fullscreenEnabled ? `<button class="full ${cls}" data-act="full" aria-label="${fullLabel()}">${ic("full")}${cls ? `<span>${fullLabel()}</span>` : ""}</button>` : "";
+
+const ansLabel = () => UI.answers ? "解答を閉じる" : "解答を見る";
+
+// One problem fills the screen. Closing the answer closes it for every problem, so the screen can be shown in a lesson.
 function vFocus(s, a) {
   const n = s.problems.length;
   UI.focus = Math.max(0, Math.min(n - 1, UI.focus));
   return `<div class="one"><header class="top"><button class="round" data-act="unfocus" aria-label="一覧に戻る">${ic("x")}</button><h1 tabindex="-1">${esc(s.unit)}</h1><span></span></header>
-    <div class="deck">${s.problems.map(p => { const x = a && a[p.no], on = UI.bare.has(p.no); return `<div class="slide"><article class="card prob"><h2 class="n">問${p.no}</h2><div class="md">${md(p.question)}</div>${x
-    ? `<div class="more" ${on ? "" : "hidden"}>${answer(x)}</div><p class="act"><button class="ext" data-act="bare" data-n="${p.no}" aria-expanded="${on}">${on ? "解答を閉じる" : "解答を見る"}</button></p>` : ""}</article></div>`; }).join("")}</div>
-    <div class="fbar"><button data-act="turn" data-n="-1" aria-label="前の問題" ${UI.focus ? "" : "disabled"}>${chevL}</button><span class="n" aria-live="polite"><b>${UI.focus + 1}</b> / ${n}</span><button data-act="turn" data-n="1" aria-label="次の問題" ${UI.focus < n - 1 ? "" : "disabled"}>${chev}</button></div></div>`;
+    <div class="deck">${s.problems.map(p => { const x = a && a[p.no]; return `<div class="slide"><article class="card prob ${x && UI.answers ? "two" : ""}"><div class="q"><h2 class="n">問${p.no}${x
+    ? `<button class="ext" data-act="bare" aria-expanded="${UI.answers}">${ansLabel()}</button>` : ""}</h2><div class="md">${md(p.question)}</div></div>${x ? answer(x, UI.answers) : ""}</article></div>`; }).join("")}</div>
+    <div class="fbar"><button class="shut" data-act="unfocus" aria-label="一覧に戻る">${ic("x")}</button><button data-act="turn" data-n="-1" aria-label="前の問題" ${UI.focus ? "" : "disabled"}>${chevL}</button><span class="n" aria-live="polite"><b>${UI.focus + 1}</b> / ${n}</span><button data-act="turn" data-n="1" aria-label="次の問題" ${UI.focus < n - 1 ? "" : "disabled"}>${chev}</button>${fullBtn("")}</div></div>`;
 }
 function turned(i) {
   UI.focus = i; history.replaceState(view(), "");
-  const [a, b] = document.querySelectorAll(".fbar button"), n = $(".deck").children.length;
+  const [a, b] = document.querySelectorAll(".fbar [data-act=turn]"), n = $(".deck").children.length;
   $(".fbar b").textContent = i + 1; a.disabled = !i; b.disabled = i === n - 1;
 }
 
@@ -257,8 +264,8 @@ function vSet() {
   const a = tutor() && S.answers.find(x => x.id === s.id)?.problems;
   if (UI.focus != null) return vFocus(s, a);
   const show = a && UI.answers;
-  return `<div class="read">${h}${one}${a ? segs("ans", [['data-act="ans" data-v=""', "問題だけ"], ['data-act="ans" data-v="1"', "解答付き"]], +!!show) : ""}
-    ${s.problems.map(p => { const x = show && a[p.no]; return `<article class="card prob"><h3 class="n">問${p.no}<button class="mini" data-act="focus" data-n="${s.problems.indexOf(p)}" aria-label="問${p.no}だけを大きく表示">${ic("one")}</button></h3><div class="md">${md(p.question)}</div>${x ? answer(x) : ""}</article>`; }).join("")}</div>`;
+  return `<div class="read ${show ? "wide" : ""}">${h}<div class="tools">${one}${fullBtn("ext")}${a ? segs("ans", [['data-act="ans" data-v=""', "問題だけ"], ['data-act="ans" data-v="1"', "解答付き"]], +!!show) : ""}</div>
+    ${s.problems.map(p => { const x = show && a[p.no]; return `<article class="card prob ${x ? "two" : ""}"><div class="q"><h3 class="n">問${p.no}<button class="mini" data-act="focus" data-n="${s.problems.indexOf(p)}" aria-label="問${p.no}だけを大きく表示">${ic("one")}</button></h3><div class="md">${md(p.question)}</div></div>${x ? answer(x) : ""}</article>`; }).join("")}</div>`;
 }
 
 /* ---------- render ---------- */
@@ -359,14 +366,20 @@ const ACT = {
   seg: d => { UI.seg = d.seg; go({}, false); },
   "set-open": (d, b) => go({ tab: "prob", set: d.id, focus: null }, true, "open", placeOf(b)),
   back: () => go({ set: null }, true, "shut", door(UI)),
-  focus: (d, b) => { UI.bare.clear(); go({ focus: +d.n }, true, "open", { ...placeOf(b.closest(".card") || b), title: null }); },
+  focus: (d, b) => go({ focus: +d.n }, true, "open", { ...placeOf(b.closest(".card") || b), title: null }),
   unfocus: () => go({ focus: null }, true, "shut", door(UI)),
   turn: d => turnBy(+d.n),
+  full: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => toast("全画面にできませんでした")),
   bare: (d, b) => {
-    const m = b.closest(".card").querySelector(".more"), on = m.hidden;
-    m.hidden = !on; UI.bare[on ? "add" : "delete"](+d.n); b.textContent = on ? "解答を閉じる" : "解答を見る"; b.setAttribute("aria-expanded", on);
+    UI.answers = !UI.answers;
+    for (const c of document.querySelectorAll(".slide .prob")) {
+      const x = c.querySelector(".ans"), t = c.querySelector("[data-act=bare]");
+      if (!x) continue;
+      x.hidden = !UI.answers; c.classList.toggle("two", UI.answers);
+      t.textContent = ansLabel(); t.setAttribute("aria-expanded", UI.answers);
+    }
     relay();
-    if (on) m.animate([{ opacity: 0 }, { opacity: 1 }], 300);
+    if (UI.answers) b.closest(".card").querySelector(".ans").animate([{ opacity: 0 }, { opacity: 1 }], 300);
   },
   ans: d => { UI.answers = !!d.v; render(); },
   "hw-day": d => { UI.hwDay = d.d; render(); pop($(".cal .sel")); },
@@ -417,8 +430,11 @@ connect(patch => {
 addEventListener("resize", () => { if (!$("#nav").hidden) moveBead($("#nav"), TABS.findIndex(t => t[0] === UI.tab)); });
 setInterval(() => { if (!document.hidden && !$("#sheet").open && UI.focus == null) later(); }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && UI.focus == null) later(); });
+document.addEventListener("fullscreenchange", () => {
+  for (const b of document.querySelectorAll("[data-act=full]")) { b.setAttribute("aria-label", fullLabel()); const t = b.querySelector("span"); if (t) t.textContent = fullLabel(); }
+});
 addEventListener("keydown", e => {
-  if (UI.focus == null) return;
+  if (UI.focus == null || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); turnBy(e.key === "ArrowRight" ? 1 : -1); }
-  if (e.key === "Escape") ACT.unfocus();
+  if (e.key === "Escape" && !document.fullscreenElement) ACT.unfocus();
 });
