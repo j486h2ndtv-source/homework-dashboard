@@ -152,11 +152,10 @@ cv.addEventListener("webglcontextrestored", start);
 new ResizeObserver(() => glass()).observe(app);
 addEventListener("resize", () => glass());
 addEventListener("scroll", ask, { passive: true });
-// Light on the rims: follows the pointer with a mouse, and the way the phone is held once that is allowed.
-export function lean(v) { if (still.matches || Math.abs(v - tiltTo) < .012) return; tiltTo = v; ask(); }
+// With a mouse, the light on the rims follows the pointer.
 addEventListener("pointermove", e => {
   if (e.pointerType !== "mouse" || still.matches) return;
-  lean((e.clientX / innerWidth - .5) * 1.5);
+  tiltTo = (e.clientX / innerWidth - .5) * 1.5; ask();
 }, { passive: true });
 async function load() {
   const d = dark.matches, i = new Image();
