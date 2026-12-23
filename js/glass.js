@@ -25,8 +25,8 @@ void main(){
   vec2 off=-n*b*w*2.4;
   vec3 c=soft(p+off,3.5,1.2);if(e>.05){c.r=soft(p+off*.92,3.5,1.2).r;c.b=soft(p+off*1.09,3.5,1.2).b;}
   float f=frost*(1.-.72*smoothstep(.0,.9,e));
-  c=mix(c,mix(vec3(1.),vec3(.115,.140,.185),dark),mix(f,min(f*1.15,.92),dark));
-  c=mix(c,c*vec3(.80,.87,.95),.55*smoothstep(.55,1.,e)*(1.-smoothstep(.93,1.,e)));
+  c=mix(c,mix(vec3(1.),vec3(.100,.101,.108),dark),mix(f,min(f*1.15,.92),dark));
+  c=mix(c,c*mix(vec3(.80,.87,.95),vec3(.86,.87,.89),dark),.55*smoothstep(.55,1.,e)*(1.-smoothstep(.93,1.,e)));
   float L=dot(n,light);
   float rim=smoothstep(1.7,.2,abs(d+1.1))*mix(1.,.62,dark),lit=pow(abs(L),2.2),k=mix(1.,.45,dark);
   c+=rim*(.18+.95*lit);

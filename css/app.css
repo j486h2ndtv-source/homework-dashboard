@@ -14,14 +14,14 @@
   --disp:-apple-system,BlinkMacSystemFont,"SF Pro Display","Hiragino Sans","Hiragino Kaku Gothic ProN","Inter Display","Inter","Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#05080E;--card:rgba(32,42,58,.6);--fill:rgba(160,195,240,.15);--fill2:rgba(160,195,240,.09);
-  --ink:#F2F6FC;--ink2:#B4C0D0;--ink3:#97A5B8;--sep:rgba(190,215,250,.17);
+  --bg:#030304;--card:rgba(36,37,40,.62);--fill:rgba(255,255,255,.12);--fill2:rgba(255,255,255,.07);
+  --ink:#F5F5F7;--ink2:#BCBDC2;--ink3:#9B9CA2;--sep:rgba(255,255,255,.14);
   --tint:#86BDFF;--deep:#2F7DF0;--aqua:#9BE0FF;--ok-ink:#A9D0FF;--orange:#FFB04A;--orange-ink:#FFC67A;--red:#FF8F92;
-  --edge:inset 0 1px 0 rgba(255,255,255,.42),inset 1px 0 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(255,255,255,.16),inset 0 0 0 .5px rgba(255,255,255,.14);
-  --glass:linear-gradient(160deg,rgba(70,90,120,.46),rgba(18,26,40,.52));
-  --bead:linear-gradient(150deg,rgba(205,225,255,.34),rgba(120,150,200,.10) 55%,rgba(190,215,255,.20));
-  --track:rgba(170,200,240,.17);--shadow:0 14px 34px rgba(0,0,0,.4);
-  --float:0 1px 3px rgba(0,0,0,.4),0 16px 40px rgba(0,0,0,.55);
+  --edge:inset 0 1px 0 rgba(255,255,255,.40),inset 1px 0 0 rgba(255,255,255,.11),inset 0 -1px 0 rgba(255,255,255,.15),inset 0 0 0 .5px rgba(255,255,255,.13);
+  --glass:linear-gradient(160deg,rgba(88,89,95,.44),rgba(18,18,20,.56));
+  --bead:linear-gradient(150deg,rgba(255,255,255,.28),rgba(255,255,255,.08) 55%,rgba(255,255,255,.16));
+  --track:rgba(255,255,255,.15);--shadow:0 14px 34px rgba(0,0,0,.5);
+  --float:0 1px 3px rgba(0,0,0,.4),0 16px 40px rgba(0,0,0,.6);
 }}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;}
@@ -296,11 +296,12 @@ dialog[open]::backdrop{animation:fade .3s}
   .nav{top:18px;bottom:auto}
   .nav button{flex-direction:row;gap:9px;width:auto;height:46px;padding:0 22px;font:500 15px/1 var(--sans)}
   .nav .ic{width:21px;height:21px}
-  .today{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px}
+  .today{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:1fr 1fr;gap:18px}
   .tile{display:flex;flex-direction:column;align-items:flex-start;padding:28px 30px 26px}
   .tile .big{margin:auto 0 14px -3px;font-size:104px}.tile .big small,.tile .big i{font-size:21px}
   .tile .s{font-size:16px}
   .hero>button{padding:28px 32px 26px}.hero .ext{top:20px;right:22px}
+  .today .hero{grid-row:1/3}.today .tile{padding:22px 28px 20px}.today .tile .big{margin:auto 0 8px -2px;font-size:68px}
   .huge{font-size:148px;margin-bottom:18px}.huge.word{font-size:104px}
   .week .ring{width:34px}
   .big{font-size:50px}
@@ -342,11 +343,11 @@ dialog[open]::backdrop{animation:fade .3s}
 /* dark: the same glass in an unlit room */
 @media (prefers-color-scheme:dark){
   #back{background-image:url(../img/glass-dark.jpg)}
-  .tube{background:linear-gradient(rgba(0,0,0,.5),rgba(150,185,235,.14) 70%,rgba(200,225,255,.22));box-shadow:inset 0 1px 3px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.12)}
+  .tube{background:linear-gradient(rgba(0,0,0,.5),rgba(255,255,255,.12) 70%,rgba(255,255,255,.2));box-shadow:inset 0 1px 3px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.12)}
   .tube i{box-shadow:inset 0 -5px 8px rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.22),0 0 18px rgba(70,150,255,.45)}
-  .check.on .ic{color:#0A1626}
+  .check.on .ic{color:#101012}
   .btn:not(.sec){background:linear-gradient(#2F78E4,#1B59BE)}
-  dialog{background:linear-gradient(170deg,rgba(44,58,80,.80),rgba(14,20,32,.82))}
+  dialog{background:linear-gradient(170deg,rgba(52,53,57,.82),rgba(18,18,20,.86))}
   dialog::backdrop{background:rgba(0,0,0,.5)}
 }
 @media print{:root{--ink:#000;--ink2:#333;--sep:#bbb;--fill2:none}body{background:#fff}#glass,#back{display:none}}

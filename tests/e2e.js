@@ -19,7 +19,8 @@ const set = { subject: "数Ｉ", term: "T3", round: 9, date: "2026-12-22", unit:
     days: [-3, -2, -1, 0].map(n => ({ date: day(n), done: 5, left: 5, left_new: 2, left_review: 3, rate: .5, complete: n === -1 })) };
   fs.writeFileSync(`${tmp}/seed.json`, JSON.stringify({ "shared/anki": { json: JSON.stringify(stats) }, "shared/ankiTutor": { json: JSON.stringify(stats) },
     "shared/slots": { slots: [{ date: day(3), start: "13:00", end: "21:00", place: "渋谷", note: "" }] }, "private/settings": { rate: 3000 },
-    "lessons/past": { date: day(-2), start: "10:00", end: "12:00", place: "日吉", note: "" } }));
+    "lessons/past": { date: day(-2), start: "10:00", end: "12:00", place: "日吉", note: "" },
+    "lessons/next": { date: day(4), start: "15:00", end: "18:00", place: "渋谷", note: "" } }));
   const py = (...a) => execFileSync("python3", a, { env, cwd: root, encoding: "utf8" });
   const links = JSON.parse(py("tools/setup.py", "init", `${tmp}/sa.json`, `${tmp}/seed.json`));
 
@@ -54,6 +55,8 @@ const set = { subject: "数Ｉ", term: "T3", round: 9, date: "2026-12-22", unit:
   assert.equal(await parent.locator(".hero a.ext").getAttribute("href"), "https://ankiweb.net/decks");
   await parent.locator(".huge", { hasText: /^5枚のこり$/ }).waitFor();
 
+  for (const p of [t, s]) await p.locator(".tile", { hasText: "次の授業" }).filter({ hasText: "4日後" }).filter({ hasText: "15:00~18:00" }).waitFor();
+
   // homework: the tutor adds, the student sees it live but has no controls
   await tab(t, "home"); await t.click("[data-act=task-new]"); await t.fill("[name=title]", "<b>問題集</b> p.5"); await t.fill("[name=due]", day(-1)); await t.click("dialog .btn");
   await tab(s, "home"); await s.getByText("<b>問題集</b> p.5").waitFor(); await s.getByText("期限切れ").waitFor();
@@ -61,7 +64,7 @@ const set = { subject: "数Ｉ", term: "T3", round: 9, date: "2026-12-22", unit:
   await t.click("[data-act=task-toggle]"); await s.locator(".check.on").waitFor();
 
   // schedule: open times for everyone, held lessons, and the fee for the tutor only; nothing to edit
-  for (const p of [t, s]) { await tab(p, "sched"); await p.getByText("13:00~21:00").waitFor(); await p.getByText("10:00~12:00").waitFor(); assert.equal(await p.locator("[data-act^=lesson-]").count(), 0); }
+  for (const p of [t, s]) { await tab(p, "sched"); await p.getByText("13:00~21:00").waitFor(); await p.getByText("10:00~12:00").waitFor(); await p.getByText("15:00~18:00").waitFor(); assert.equal(await p.locator("[data-act^=lesson-]").count(), 0); }
   assert.equal(await s.getByText("授業料").count(), 0);
   await t.click("[data-seg=fee]"); const fee = await t.innerText("#app"); assert(fee.includes("6,000"), fee);
 
