@@ -26,7 +26,9 @@ function cleanSvg(src) {
 }
 
 function inline(s, keep) {
-  return esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\u0000(\d+)\u0000/g, (_, i) => keep[i]);
+  return esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/(\u0000\d+\u0000)([。、,.)]+)/g, '<span class="join">$1$2</span>')   // no line starts with 。 or 、
+    .replace(/\u0000(\d+)\u0000/g, (_, i) => keep[i]);
 }
 
 export function md(src) {
@@ -36,7 +38,7 @@ export function md(src) {
     .replace(/\u0000/g, "")
     .replace(/<svg[\s\S]*?<\/svg>/g, m => hold(cleanSvg(m)))
     .replace(/\$\$([\s\S]+?)\$\$/g, (_, m) => `\n\n${hold(`<div class="dm">${tex(m.trim(), true)}</div>`)}\n\n`)
-    .replace(/\$([^$\n]+?)\$/g, (_, m) => hold(tex(m, false)));
+    .replace(/\$([^$\n]+?)\$/g, (_, m) => hold(m.length <= 24 ? `<span class="nb">${tex(m, false)}</span>` : tex(m, false)));
   return text.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean).map(b => {
     const lines = b.split("\n");
     if (/^\u0000\d+\u0000$/.test(b)) return inline(b, keep);

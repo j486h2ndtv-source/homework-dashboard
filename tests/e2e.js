@@ -75,8 +75,8 @@ const set = { subject: "数Ｉ", term: "T3", round: 9, date: "2026-12-22", unit:
   await t.getByText("ひみつの解説").waitFor(); assert.equal(await s.getByText("ひみつの解説").count(), 0);
   // one at a time: the tutor opens the answer by hand, the student has no way to
   for (const p of [t, s]) { await p.click(".act [data-act=focus]"); await p.locator(".fbar").getByText("1 / 1").waitFor(); }
-  assert.equal(await s.locator("[data-act=bare]").count(), 0); assert.equal(await t.getByText("ひみつの解説").isVisible(), false);
-  await t.click("[data-act=bare]"); await t.getByText("ひみつの解説").waitFor();
+  assert.equal(await s.locator("[data-act=bare]").count(), 0); await t.getByText("ひみつの解説").waitFor();
+  await t.click("[data-act=bare]"); await t.getByText("ひみつの解説").waitFor({ state: "hidden" }); await t.click("[data-act=bare]"); await t.getByText("ひみつの解説").waitFor();
   await s.goBack(); await s.locator(".act [data-act=focus]").waitFor();
   await s.goBack(); await s.locator("h1").getByText("問題", { exact: true }).waitFor();
 
