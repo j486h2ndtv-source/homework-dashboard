@@ -60,7 +60,8 @@ const rate = () => S.settings.rate || DEFAULT_RATE;
 
 /* ---------- derived ---------- */
 const byTime = (a, b) => a.date.localeCompare(b.date) || String(a.start || "").localeCompare(b.start || "");
-// Lessons come from the calendar once they have been held; nothing here guesses the next one.
+// Lessons are the calendar events the tutor has ticked, held or still to come.
+const upcoming = () => S.lessons.filter(l => at(l.date, l.end) > new Date()).sort(byTime);
 const past = () => S.lessons.filter(l => at(l.date, l.end) <= new Date()).sort(byTime).reverse();
 
 const freeSlots = () => (S.slots?.slots || []).map(s => ({ ...s, start: s.start || "00:00", end: s.end || "24:00" })).filter(s => at(s.date, s.end) > new Date()).sort(byTime);
@@ -125,13 +126,17 @@ function hero() {
 }
 
 function pToday() {
-  const n = new Date(), ex = S.exam, open = openTasks(), sets = setsSorted();
+  const n = new Date(), next = upcoming()[0], ex = S.exam, open = openTasks(), sets = setsSorted();
   const left = ex ? dayDiff(ex.from, todayIso()) : null;
+  const days = next && dayDiff(next.date, todayIso());
+  const lesson = `<button class="card tile" data-act="tab" data-tab="sched" data-seg="plan"><span class="cap">次の授業</span>${next
+    ? `<span class="big n">${at(next.date, next.start) <= n ? "授業中" : days > 1 ? `${days}<small>日後</small>` : days ? "明日" : "今日"}</span><span class="s n">${md2(next.date)} ${timeOf(next)}<br>${esc(next.place || "場所未定")}</span>`
+    : '<span class="big">未定</span><span class="s">日程が決まったら表示</span>'}</button>`;
   const exam = `<button class="card tile" data-act="tab" data-tab="sched" data-seg="exam"><span class="cap">試験</span>${ex
     ? `<span class="big n">${left > 0 ? `<i>あと</i>${left}<small>日</small>` : dayDiff(ex.to, todayIso()) >= 0 ? "試験期間" : "終了"}</span><span class="s n">${esc(ex.title)}<br>${md2(ex.from)}~${md2(ex.to)}</span>`
     : '<span class="big">未定</span><span class="s">日程が決まったら表示</span>'}</button>`;
   return top("今日", `${n.getMonth() + 1}月${n.getDate()}日 ${W[n.getDay()]}曜日`) +
-    `<div class="today">${hero()}${exam}</div>
+    `<div class="today">${hero()}${lesson}${exam}</div>
     <div class="cols"><section>${head("Anki以外の宿題", open.length ? `<small class="n">残り${open.length}件</small>` : "")}${list(open.slice(0, 4).map(taskRow), "今はありません。")}</section>
     <section>${head("新しい問題", sets.length > 2 ? '<button class="link" data-act="tab" data-tab="prob">すべて見る</button>' : "")}${list(sets.slice(0, 2).map(setRow), "まだ問題はありません。")}</section></div>`;
 }
@@ -182,7 +187,7 @@ function pSched() {
 }
 
 function vPlan() {
-  const m = UI.calMonth || todayIso().slice(0, 7), free = freeSlots(), old = past(), ex = S.exam, sel = UI.calDay;
+  const m = UI.calMonth || todayIso().slice(0, 7), free = freeSlots(), old = past(), next = upcoming(), ex = S.exam, sel = UI.calDay;
   const inExam = s => ex && s >= ex.from && s <= ex.to;
   const cell = (s, i) => {
     const L = S.lessons.some(l => l.date === s), F = free.some(l => l.date === s), E = inExam(s);
@@ -193,7 +198,7 @@ function vPlan() {
   const on = l => !sel || l.date === sel;
   const right = sel
     ? `${head(md2(sel), '<button class="link" data-act="cal-day" data-d="">すべて表示</button>')}${list([...S.lessons.filter(on).sort(byTime).map(lessonRow), ...free.filter(on).map(slotRow)], inExam(sel) ? "試験期間です。" : "この日の予定はありません。")}`
-    : `${head("空いている時間")}${list(free.map(slotRow), "今は登録されていません。")}`;
+    : `${head("次の授業", next.length ? `<small class="n">${next.length}回</small>` : "")}${list(next.map(lessonRow), "決まっている授業はありません。")}${head("空いている時間")}${list(free.map(slotRow), "今は登録されていません。")}`;
   const hist = !sel && old.length ? `${head("これまでの授業", `<small class="n">${old.length}回</small>`)}${list((UI.allPast ? old : old.slice(0, 5)).map(lessonRow))}${old.length > 5 && !UI.allPast ? '<div class="h" style="padding-top:12px"><button class="link" data-act="past-all">すべて見る</button></div>' : ""}` : "";
   return `<div class="plan"><div class="a">${cal}</div><div class="b">${right}</div><div class="c">${hist}</div></div>`;
 }

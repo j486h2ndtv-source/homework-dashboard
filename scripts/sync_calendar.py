@@ -1,7 +1,7 @@
 """Copies the tutor's "授業OK" Google Calendar into the tool. The calendar itself is never changed.
 
-Ahead of now, every event is a time the tutor can teach -> shared/slots.
-Behind now, the tutor keeps what really happened       -> lessons.
+An event whose title carries a check mark is a settled lesson, held or still to come -> lessons.
+Any other event ahead of now is a time the tutor can teach                          -> shared/slots.
 """
 import html, re
 from datetime import datetime, timedelta, timezone
@@ -11,7 +11,8 @@ from fire import Fire
 
 JST = timezone(timedelta(hours=9))
 SINCE = datetime(2026, 9, 1, tzinfo=JST)
-HELD, UNUSED = "実施済み", "実施なし"
+HELD, UNUSED = "実施済み", "実施なし"   # notes on events from before the check marks (up to 2026-12-18)
+TICK = re.compile("[✓✔✅☑🗸]\ufe0f?")
 
 
 def clean(text):
@@ -24,12 +25,22 @@ def when(v):
     return datetime.fromisoformat(v["dateTime"]).astimezone(JST) if "dateTime" in v else datetime.fromisoformat(v["date"]).replace(tzinfo=JST)
 
 
+def settled(e):
+    note = clean(e.get("description"))
+    return "dateTime" in e["start"] and not note.startswith(UNUSED) and bool(TICK.search(e.get("summary") or "") or note.startswith(HELD))
+
+
+def place(e):
+    return TICK.sub("", clean(e.get("summary"))).strip()
+
+
 def slots(events, now):
     out = []
     for e in events:
+        if settled(e): continue
         s, t = when(e["start"]), when(e["end"])
         if t <= now: continue
-        base = {"place": clean(e.get("summary")), "note": clean(e.get("description"))}
+        base = {"place": place(e), "note": clean(e.get("description"))}
         if "date" in e["start"]:
             while s < t:
                 if s + timedelta(days=1) > now: out.append({"date": s.date().isoformat(), "allDay": True, **base})
@@ -40,17 +51,12 @@ def slots(events, now):
     return sorted(out, key=lambda x: (x["date"], x.get("start", "")))
 
 
-def held(events, now):
-    """Lessons that took place. The tutor enters the real time after each lesson, so an event that was created or
-    changed once it had begun is a record; one that nobody touched is just an open time that has passed."""
+def lessons(events):
     out = {}
-    for e in events:
-        if "dateTime" not in e["start"]: continue
-        s, t, note = when(e["start"]), when(e["end"]), clean(e.get("description"))
-        if t > now or note.startswith(UNUSED): continue
-        if note.startswith(HELD) or datetime.fromisoformat(e["updated"].replace("Z", "+00:00")) >= s:
-            out[e["id"]] = {"date": s.date().isoformat(), "start": s.strftime("%H:%M"),
-                            "end": t.strftime("%H:%M") if t.date() == s.date() else "24:00", "place": clean(e.get("summary"))}
+    for e in filter(settled, events):
+        s, t = when(e["start"]), when(e["end"])
+        out[e["id"]] = {"date": s.date().isoformat(), "start": s.strftime("%H:%M"),
+                        "end": t.strftime("%H:%M") if t.date() == s.date() else "24:00", "place": place(e)}
     return out
 
 
@@ -72,7 +78,7 @@ def main():
     if fs.get("shared/slots") != new:
         fs.set("shared/slots", new)
         print("slots:", len(new["slots"]))
-    want, have = held(events, now), {l.pop("id"): l for l in fs.list("lessons")}
+    want, have = lessons(events), {l.pop("id"): l for l in fs.list("lessons")}
     for i, l in want.items():
         if have.get(i) != l: fs.set(f"lessons/{i}", l)
     for i in have.keys() - want.keys():
