@@ -152,12 +152,15 @@ cv.addEventListener("webglcontextrestored", start);
 new ResizeObserver(() => glass()).observe(app);
 addEventListener("resize", () => glass());
 addEventListener("scroll", ask, { passive: true });
-// Light on the rims: follows the pointer with a mouse, and the way the phone is held once that is allowed.
-export function lean(v) { if (still.matches || Math.abs(v - tiltTo) < .012) return; tiltTo = v; ask(); }
+// Light on the rims: follows the pointer, or the finger while it is on the screen (iPhone forgets
+// the permission for tilt whenever the app is closed, so the way the phone is held is not used).
+function lean(v) { if (still.matches || Math.abs(v - tiltTo) < .012) return; tiltTo = v; ask(); }
 addEventListener("pointermove", e => {
   if (e.pointerType !== "mouse" || still.matches) return;
   lean((e.clientX / innerWidth - .5) * 1.5);
 }, { passive: true });
+addEventListener("touchmove", e => lean((e.touches[0].clientX / innerWidth - .5) * 1.5 + (e.touches[0].clientY / innerHeight - .5) * .8), { passive: true });
+for (const t of ["touchend", "touchcancel"]) addEventListener(t, () => lean(0), { passive: true });
 async function load() {
   const d = dark.matches, i = new Image();
   i.src = globalThis.TUTORING_GLASS?.[+d] || (d ? "img/glass-dark.jpg" : "img/glass.jpg");

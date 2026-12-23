@@ -4,7 +4,6 @@ import { glass } from "./glass.js";
 import { arrive, placeOf, settle, celebrate, lastShown, pop, moveBead, shut } from "./motion.js";
 import { deck, turnBy, relay } from "./deck.js";
 import { memo } from "./memo.js";
-import { canTilt, askTilt } from "./tilt.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -133,8 +132,7 @@ function pToday() {
   return top("今日", `${n.getMonth() + 1}月${n.getDate()}日 ${W[n.getDay()]}曜日`) +
     `<div class="today">${hero()}${exam}</div>
     <div class="cols"><section>${head("Anki以外の宿題", open.length ? `<small class="n">残り${open.length}件</small>` : "")}${list(open.slice(0, 4).map(taskRow), "今はありません。")}</section>
-    <section>${head("新しい問題", sets.length > 2 ? '<button class="link" data-act="tab" data-tab="prob">すべて見る</button>' : "")}${list(sets.slice(0, 2).map(setRow), "まだ問題はありません。")}</section></div>
-    ${canTilt() ? '<p class="quiet"><button data-act="tilt">傾けて光を動かす</button></p>' : ""}`;
+    <section>${head("新しい問題", sets.length > 2 ? '<button class="link" data-act="tab" data-tab="prob">すべて見る</button>' : "")}${list(sets.slice(0, 2).map(setRow), "まだ問題はありません。")}</section></div>`;
 }
 
 const shift = (m, n) => { const [y, mo] = m.split("-").map(Number); const d = new Date(y, mo - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
@@ -370,7 +368,6 @@ const ACT = {
     relay();
     if (on) m.animate([{ opacity: 0 }, { opacity: 1 }], 300);
   },
-  tilt: async () => { toast(await askTilt() ? "傾けると、ふちの光が動きます" : "許可されませんでした"); render(); },
   ans: d => { UI.answers = !!d.v; render(); },
   "hw-day": d => { UI.hwDay = d.d; render(); pop($(".cal .sel")); },
   "hw-month": d => { UI.hwMonth = shift(UI.hwMonth || S.anki.today.slice(0, 7), +d.n); render(); },
