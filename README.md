@@ -4,7 +4,7 @@ One page for homework, schedule and practice problems. Static files on GitHub Pa
 
 - `index.html`, `css/`, `js/` : the page. No build step. `js/store.js` is the data layer, `js/config.js` holds the (public) Firebase identifiers.
 - `firestore.rules` : who can read what. Everyone signs in with a personal link (`#k=<role>.<secret>`). Only the tutor writes; solutions and the hourly rate are readable by the tutor only.
-- `.github/workflows/update.yml` : every 15 minutes, downloads the Anki numbers (`scripts/fetch_anki.py`, never uploads) and reads the "授業OK" calendar (`scripts/sync_calendar.py`).
+- `.github/workflows/update.yml` : every 15 minutes (GitHub often waits hours) and after a change to the scripts, downloads the Anki numbers (`scripts/fetch_anki.py`, never uploads) and reads the "授業OK" calendar (`scripts/sync_calendar.py`).
 - `tools/setup.py` : first-time setup and link renewal. `tools/build.py` : publishes a problem set.
 - `tests/` : run with `tests/run.sh` (Firebase emulators + Playwright).
 

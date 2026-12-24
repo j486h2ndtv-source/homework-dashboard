@@ -171,6 +171,11 @@ button.row:active .no{transform:scale(.9)}
 .check.on i{background:var(--tint);border-color:var(--tint)}
 .check.on .ic{opacity:1}
 .done .t{color:var(--ink2)}
+.subs{display:grid;gap:14px}
+.sj{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px}
+.sj b{font:600 19px/1.3 var(--disp)}
+.sj>span{font:400 14px/1.3 var(--sans);color:var(--ink2);white-space:nowrap}
+.sj em{margin:0 3px 0 6px;font:300 32px/1 var(--disp);font-style:normal;letter-spacing:-.04em;color:var(--ink)}
 .quiet{margin-top:26px;text-align:center}
 .quiet button{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 18px 0 20px;border-radius:999px;background:var(--bead);box-shadow:var(--edge),0 4px 12px rgba(30,55,90,.14);font:500 14px/1 var(--sans);color:var(--ink2)}
 .quiet .chev{width:7px;height:12px}
@@ -306,6 +311,7 @@ dialog[open]::backdrop{animation:fade .3s}
   .week .ring{width:34px}
   .big{font-size:50px}
   .cols{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.cols>section+section{margin-top:0}
+  .subs{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px}
   .plan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;gap:0 20px}
   .plan .b{grid-column:2;grid-row:1/3}.plan .b>.h:first-child{padding-top:0;min-height:39px}
   .prob{padding:28px 32px 32px}.slide .prob{padding:40px 48px 36px}
