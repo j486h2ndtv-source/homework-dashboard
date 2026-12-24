@@ -28,4 +28,12 @@ assert got == [
     {"name": "情報", "learned": 0, "total": 3, "done": 0, "left_new": 3, "left_review": 0},
 ], got
 assert build(col, {}, 1)["subjects"] == got
+
+# one limit for the whole term: the subjects together never show more new cards than the term does
+top = col.decks.id("3rd Term")
+conf = col.decks.config_dict_for_deck_id(top)
+conf["new"]["perDay"] = 4   # two of them are already used
+col.decks.update_config(conf)
+term = next(c for c in col.sched.deck_due_tree().children if c.name == "3rd Term")
+assert term.new_count == 2 == sum(s["left_new"] for s in by_subject(col, "3rd Term", col.sched.day_cutoff))
 print("anki tests passed")

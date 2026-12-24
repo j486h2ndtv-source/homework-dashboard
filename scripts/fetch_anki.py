@@ -204,9 +204,17 @@ def new_left_active(col):
 def by_subject(col, name, cutoff):
     """Where each subject (a deck right under `name`) stands now. Subjects without cards are left out."""
     top = next((c for c in col.sched.deck_due_tree().children if c.name == name), None)
+    if not top:
+        return []
+    # The subjects share one daily limit of new cards, and the deck tree shows that limit on each of them.
+    # The queue of the whole term says which new cards are really coming today.
+    col.decks.set_current(top.deck_id)
+    queue = col.sched.get_queued_cards(fetch_limit=100000).cards
+    coming = [q.card.original_deck_id or q.card.deck_id for q in queue if q.card.ctype == 0]
     out = []
-    for c in top.children if top else []:
-        ids = ",".join(str(d) for d in [c.deck_id] + [d for _, d in col.decks.children(c.deck_id)])
+    for c in top.children:
+        decks = [c.deck_id] + [d for _, d in col.decks.children(c.deck_id)]
+        ids = ",".join(map(str, decks))
         mine = f"coalesce(nullif(odid, 0), did) in ({ids})"
         started = col.db.scalar(f"select count() from cards where type != 0 and {mine}")
         fresh = col.db.scalar(f"select count() from cards where type = 0 and queue != -1 and {mine}")
@@ -215,7 +223,7 @@ def by_subject(col, name, cutoff):
         done = col.db.scalar(f"select count(distinct cid) from revlog where id >= ? and type in (0,1,2,3)"
                              f" and cid in (select id from cards where {mine})", (cutoff - 86400) * 1000)
         out.append({"name": re.sub(r"^\d+\.\s*", "", c.name), "learned": started, "total": started + fresh, "done": done,
-                    "left_new": c.new_count, "left_review": c.review_count + c.learn_count})
+                    "left_new": sum(d in decks for d in coming), "left_review": c.review_count + c.learn_count})
     return out
 
 
