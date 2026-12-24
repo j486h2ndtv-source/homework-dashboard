@@ -149,13 +149,13 @@ function monthGrid(m, cell) {
 const monthHead = (m, act, prev, next) => { const [y, mo] = m.split("-"); return `<div class="mh"><b class="n">${y}年${+mo}月</b><div><button data-act="${act}" data-n="-1" aria-label="前の月" ${prev ? "" : "disabled"}>${chevL}</button><button data-act="${act}" data-n="1" aria-label="次の月" ${next ? "" : "disabled"}>${chev}</button></div></div>`; };
 
 // The same view for both people; the tutor's day counts as done at a fixed number of cards.
-// One card for each subject deck of the term: what is left today, and how much of the deck has been started.
+// One card for each subject deck of the term: the reviews left today, and how much of the deck has been started.
 function subjectCards(d) {
   if (!d.subjects?.length) return "";
-  return `${head("科目ごと", `<small class="n">${stamp(d.updated)} 時点</small>`)}<div class="subs">${d.subjects.map(s => {
-    const left = s.left_new + s.left_review;
-    return card(`<div class="sj"><b>${esc(s.name)}</b><span class="n">${left ? `残り<em>${num(left)}</em>枚` : s.done ? '<span class="tag ok">今日は完了</span>' : "今日はなし"}</span></div>${tube(s.learned / s.total, `sj:${s.name}`)}<span class="legend n"><span>${left ? `新規 ${num(s.left_new)} ･ 復習 ${num(s.left_review)}` : `今日 ${num(s.done)}枚`}</span><span>覚えた <b>${num(s.learned)}</b> / ${num(s.total)}枚</span></span>`, "pad");
-  }).join("")}</div>`;
+  const fresh = d.days.find(e => e.date === d.today)?.left_new;
+  return `${head("科目ごと", `<small class="n">${stamp(d.updated)} 時点</small>`)}<div class="subs">${d.subjects.map(s => card(`<div class="sj"><b>${esc(s.name)}</b><span class="n">${s.left_review
+    ? `復習 残り<em>${num(s.left_review)}</em>枚` : s.done ? '<span class="tag ok">復習は完了</span>' : "今日の復習はなし"}</span></div>${tube(s.learned / s.total, `sj:${s.name}`)}<span class="legend n"><span>今日 ${num(s.done)}枚</span><span>覚えた <b>${num(s.learned)}</b> / ${num(s.total)}枚</span></span>`, "pad")).join("")}</div>
+    ${fresh ? `<p class="note n">新規は全科目合わせてあと${num(fresh)}枚。どの科目から進めても大丈夫です。</p>` : ""}`;
 }
 
 function ankiView(d) {
