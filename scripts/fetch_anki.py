@@ -3,7 +3,7 @@
 The collection is always downloaded fresh (full download), so nothing is ever
 uploaded to AnkiWeb. Run with TZ=Asia/Tokyo so Anki's day rollover matches.
 """
-import json, os, sys, tempfile, time
+import json, os, re, sys, tempfile, time
 from datetime import datetime, timedelta, timezone
 
 from anki.collection import Collection
@@ -201,6 +201,24 @@ def new_left_active(col):
     return col.db.scalar("select count() from cards where queue = 0 and did in (%s)" % ",".join(map(str, ids)))
 
 
+def by_subject(col, name, cutoff):
+    """Where each subject (a deck right under `name`) stands now. Subjects without cards are left out."""
+    top = next((c for c in col.sched.deck_due_tree().children if c.name == name), None)
+    out = []
+    for c in top.children if top else []:
+        ids = ",".join(str(d) for d in [c.deck_id] + [d for _, d in col.decks.children(c.deck_id)])
+        mine = f"coalesce(nullif(odid, 0), did) in ({ids})"
+        started = col.db.scalar(f"select count() from cards where type != 0 and {mine}")
+        fresh = col.db.scalar(f"select count() from cards where type = 0 and queue != -1 and {mine}")
+        if not started + fresh:
+            continue
+        done = col.db.scalar(f"select count(distinct cid) from revlog where id >= ? and type in (0,1,2,3)"
+                             f" and cid in (select id from cards where {mine})", (cutoff - 86400) * 1000)
+        out.append({"name": re.sub(r"^\d+\.\s*", "", c.name), "learned": started, "total": started + fresh, "done": done,
+                    "left_new": c.new_count, "left_review": c.review_count + c.learn_count})
+    return out
+
+
 def build(col, prev, now):
     cutoff = col.sched.day_cutoff
     today = day_label(cutoff)
@@ -288,6 +306,7 @@ def build(col, prev, now):
         "cards_learned": col.db.scalar("select count() from cards where queue in (1, 2, 3, -2, -3) or (queue = -1 and type != 0)"),
         "cards_new_left": new_left_active(col),
         "new_per_day": new_quota,
+        "subjects": by_subject(col, DECK, cutoff) if DECK else [],
         "days": ordered,
     }
 

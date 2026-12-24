@@ -149,6 +149,15 @@ function monthGrid(m, cell) {
 const monthHead = (m, act, prev, next) => { const [y, mo] = m.split("-"); return `<div class="mh"><b class="n">${y}年${+mo}月</b><div><button data-act="${act}" data-n="-1" aria-label="前の月" ${prev ? "" : "disabled"}>${chevL}</button><button data-act="${act}" data-n="1" aria-label="次の月" ${next ? "" : "disabled"}>${chev}</button></div></div>`; };
 
 // The same view for both people; the tutor's day counts as done at a fixed number of cards.
+// One card for each subject deck of the term: what is left today, and how much of the deck has been started.
+function subjectCards(d) {
+  if (!d.subjects?.length) return "";
+  return `${head("科目ごと", `<small class="n">${stamp(d.updated)} 時点</small>`)}<div class="subs">${d.subjects.map(s => {
+    const left = s.left_new + s.left_review;
+    return card(`<div class="sj"><b>${esc(s.name)}</b><span class="n">${left ? `残り<em>${num(left)}</em>枚` : s.done ? '<span class="tag ok">今日は完了</span>' : "今日はなし"}</span></div>${tube(s.learned / s.total, `sj:${s.name}`)}<span class="legend n"><span>${left ? `新規 ${num(s.left_new)} ･ 復習 ${num(s.left_review)}` : `今日 ${num(s.done)}枚`}</span><span>覚えた <b>${num(s.learned)}</b> / ${num(s.total)}枚</span></span>`, "pad");
+  }).join("")}</div>${head("これまで")}`;
+}
+
 function ankiView(d) {
   if (!d) return card('<p class="empty">Ankiの進み具合を読み込んでいます。</p>');
   const by = Object.fromEntries(d.days.map(e => [e.date, e]));
@@ -163,7 +172,7 @@ function ankiView(d) {
   const learned = d.cards_learned || 0, left = d.cards_new_left || 0, per = d.new_per_day || 50;
   const t = by[d.today] || {}, fin = pd(d.today); fin.setDate(fin.getDate() + Math.ceil(left / per) - (t.complete || !t.left_new ? 0 : 1));
   const f = iso(fin), before = S.exam ? dayDiff(S.exam.from, f) : null;
-  return `<div class="cols"><div class="grid"><div class="card stats"><div><b class="n">${d.streak}<small>日</small></b><span>連続達成</span></div><div><b class="n">${d.best_streak}<small>日</small></b><span>自己ベスト</span></div><div><b class="n">${pct(d.avg_rate)}<small>%</small></b><span>平均達成率</span></div></div>
+  return `${subjectCards(d)}<div class="cols"><div class="grid"><div class="card stats"><div><b class="n">${d.streak}<small>日</small></b><span>連続達成</span></div><div><b class="n">${d.best_streak}<small>日</small></b><span>自己ベスト</span></div><div><b class="n">${pct(d.avg_rate)}<small>%</small></b><span>平均達成率</span></div></div>
     ${card(`${monthHead(m, "hw-month", m > first, m < cur)}${monthGrid(m, cell)}<div class="detail" aria-live="polite"><span class="n">${md2(sel)}</span><span class="n">${num(e.done)}枚 ･ ${e.complete ? "完了" : `${pct(e.rate)}%${sel === d.today ? "" : e.left != null ? ` (残り${num(e.left)}枚)` : ""}`}</span></div>`)}</div>
     <div class="grid" id="ankiR">${card(`<div class="mh"><b>毎日の枚数</b></div><div class="bars">${last.map(x => `<div class="${x.complete ? "ok" : ""}"><span class="n">${x.done || 0}</span><i data-k="bar:${d.quota ? "t" : "s"}${x.date}" data-v="${Math.round((x.done || 0) / max * 96)}" style="height:${Math.round((x.done || 0) / max * 96)}px"></i><small class="n">${pd(x.date).getDate()}</small></div>`).join("")}</div>`)}
     ${card(`<span class="cap">覚えてきた枚数</span><span class="big n">${num(learned)}<small>枚</small></span>${tube(learned + left ? learned / (learned + left) : 0, d.quota ? "learnedT" : "learned")}<p class="s n" style="color:var(--ink2);font-size:14px">${d.quota ? `${md2(d.tracking_since)}から${num(d.complete_days)}日完了しています。` : left ? `新規は残り${num(left)}枚。毎日続ければ${md2(f)}に終わります${before > 0 ? ` (試験の${before}日前)` : ""}。` : "新規カードはすべて終わっています。"}</p>`, "pad")}</div></div>

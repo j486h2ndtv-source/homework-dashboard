@@ -16,6 +16,7 @@ const set = { subject: "数Ｉ", term: "T3", round: 9, date: "2026-12-22", unit:
   const day = n => { const d = new Date(Date.now() + n * 864e5 + 9 * 36e5); return d.toISOString().slice(0, 10); };
   fs.writeFileSync(`${tmp}/sa.json`, JSON.stringify({ project_id: "demo-tutoring" }));
   const stats = { updated: 1, today: day(0), rollover: "04:00", tracking_since: day(-3), streak: 1, best_streak: 2, avg_rate: .5, cards_learned: 10, cards_new_left: 5, new_per_day: 5, quota: 200,
+    subjects: [{ name: "言文", learned: 30, total: 90, done: 4, left_new: 5, left_review: 7 }, { name: "情報", learned: 8, total: 80, done: 8, left_new: 0, left_review: 0 }],
     days: [-3, -2, -1, 0].map(n => ({ date: day(n), done: 5, left: 5, left_new: 2, left_review: 3, rate: .5, complete: n === -1 })) };
   fs.writeFileSync(`${tmp}/seed.json`, JSON.stringify({ "shared/anki": { json: JSON.stringify(stats) }, "shared/ankiTutor": { json: JSON.stringify(stats) },
     "shared/slots": { slots: [{ date: day(3), start: "13:00", end: "21:00", place: "渋谷", note: "" }] }, "private/settings": { rate: 3000 },
@@ -59,7 +60,8 @@ const set = { subject: "数Ｉ", term: "T3", round: 9, date: "2026-12-22", unit:
 
   // homework: the tutor adds, the student sees it live but has no controls
   await tab(t, "home"); await t.click("[data-act=task-new]"); await t.fill("[name=title]", "<b>問題集</b> p.5"); await t.fill("[name=due]", day(-1)); await t.click("dialog .btn");
-  await tab(s, "home"); await s.getByText("<b>問題集</b> p.5").waitFor(); await s.getByText("期限切れ").waitFor();
+  await tab(s, "home"); await s.locator(".subs .card", { hasText: "言文" }).filter({ hasText: "残り12枚" }).filter({ hasText: "覚えた 30 / 90枚" }).waitFor(); await s.locator(".subs .card", { hasText: "情報" }).getByText("今日は完了").waitFor();
+  await s.getByText("<b>問題集</b> p.5").waitFor(); await s.getByText("期限切れ").waitFor();
   assert.equal(await s.locator("[data-act^=task-], [data-act^=lesson-], .round").count(), 0);
   await t.click("[data-act=task-toggle]"); await s.locator(".check.on").waitFor();
 

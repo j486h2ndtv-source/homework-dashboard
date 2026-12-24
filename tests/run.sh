@@ -4,4 +4,5 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 python3 tests/test_calendar.py
+TZ=Asia/Tokyo "${PYTHON:-python3}" tests/test_anki.py
 "$FIREBASE_NODE/.bin/firebase" emulators:exec --project demo-tutoring --only auth,firestore "node tests/e2e.js"
